@@ -7,7 +7,7 @@
 #   CANDIDATE_MODEL                model slug e.g. openai/gpt-5.6-sol
 # Env optional:
 #   BAHULAM_GATEWAY_URL            default https://gateway.bahulam.ai/v1
-#   BAHULAM_CODE_VERSION           default latest
+#   BAHULAM_CODE_VERSION           pinned 0.2.13
 #   HARNESS_TIMEOUT_S              default 600
 #   HARNESS_PARALLEL               default 3
 #   OUTPUT_DIR                     default /data/screen-<model>-<yyyymmdd-hhmm>
@@ -18,7 +18,9 @@ FROM python:3.11-slim
 ENV DEBIAN_FRONTEND=noninteractive \
     PYTHONUNBUFFERED=1 \
     NODE_VERSION=22 \
-    BAHULAM_CODE_VERSION=latest \
+    BAHULAM_CODE_VERSION=0.2.13 \
+    BAHULAM_SEARCH_ENGINE=v2 \
+    BENCHMARK_BUILD_ONLY=1 \
     HARNESS_TIMEOUT_S=600 \
     HARNESS_PARALLEL=3
 
@@ -41,10 +43,10 @@ RUN pip install --no-cache-dir --quiet \
 #     Symlink /opt/bahulam-cli -> $(npm root -g)/@bahulam/code so the
 #     vendored benchmark scripts (KEPLER_MAIN = /opt/bahulam-cli/src/
 #     terminal/main.mjs) keep resolving. ---
-RUN npm install -g "@bahulam/code@${BAHULAM_CODE_VERSION}" \
+RUN npm install -g "@bahulam/code@0.2.13" \
     && ln -sfn "$(npm root -g)/@bahulam/code" /opt/bahulam-cli \
-    && ls -la /root/.bahulam/runtime/current/bin/ 2>&1 | head -5 \
-    && node /opt/bahulam-cli/src/terminal/main.mjs --version 2>&1 | head -3
+    && node -e 'const [m,n]=process.versions.node.split(".").map(Number); if(m<22 || (m===22 && n<21)) process.exit(1); if(require("/opt/bahulam-cli/package.json").version!=="0.2.13") process.exit(1)' \
+    && node /opt/bahulam-cli/src/terminal/main.mjs --version
 
 # --- Copy harness + benchmark scripts into the CLI tree so screen.py can
 #     invoke the standard swe-bench/harness.py entrypoint. The harness

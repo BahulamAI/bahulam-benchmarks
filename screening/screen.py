@@ -382,6 +382,31 @@ def build_partial_report(
         ),
         "total_tools_invoked": total_tools,
     }
+    # The v0.2.13 headless local usage envelope drops per-model cache and
+    # reasoning fields; zero placeholders are not evidence of actual zeros.
+    observed = [((r.get("kepler") or {}).get("telemetry") or {}) for r in results]
+    counts = [t.get("tools_emitted") for t in observed]
+    report["metrics"]["tool_call_emission_rate"] = (
+        round(sum(v > 0 for v in counts) / n, 4) if all(v is not None for v in counts) else None
+    )
+    report["metrics"]["cache_hit_pct"] = None
+    report["cache"] = {"cache_read_tokens": None, "cache_write_tokens": None, "cache_hit_ratio_input": None}
+    for field in ("cache_read_tokens", "cache_write_tokens", "reasoning_tokens"):
+        report["totals"][field] = None
+    report["metrics"]["reasoning_token_ratio"] = None
+    report["telemetry_audit"] = {
+        "complete_instances": sum(t.get("terminal_state") == "complete" for t in observed),
+        "terminal_states": dict(Counter(t.get("terminal_state", "unknown") for t in observed)),
+        "tool_count_observed": sum(v is not None for v in counts),
+        "input_token_fields_observed": sum((t.get("usage") or {}).get("input_tokens") is not None for t in observed),
+        "output_token_fields_observed": sum((t.get("usage") or {}).get("output_tokens") is not None for t in observed),
+        "retrieval_calls_observed": sum(sum(c.get("call_observed") is True for c in t.get("retrieval", [])) for t in observed),
+        "unknown_metrics": ["actual_provider", "actual_engine", "index_duration_ms",
+                            "retrieved_context_tokens", "cache_hit_pct", "reasoning_token_ratio",
+                            "settled_cost_usd"],
+        "cache_warning": "Local headless output conflates missing cache counters with zero.",
+        "cost_warning": "CLI estimate only; reconcile against settled provider records."
+    }
     return report
 
 
@@ -395,6 +420,14 @@ def _run_id(model: str, started_at: str) -> str:
     `|| echo ... continuing anyway`, so the harness still printed DONE).
     Strip it so free-model runs actually publish.
     """
+    explicit = os.environ.get("BENCHMARK_RUN_ID")
+    if explicit:
+        import re
+        if not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_-]{0,100}", explicit):
+            raise SystemExit("Invalid BENCHMARK_RUN_ID")
+        return explicit
+    if os.environ.get("SHARD_ID"):
+        raise SystemExit("Sharded runs require BENCHMARK_RUN_ID")
     date = started_at.split("T", 1)[0]
     slug = model.replace("/", "-").replace(".", "-").replace(":", "-")
     return f"{date}_{slug}"
@@ -417,6 +450,26 @@ def _split_predictions(rich_path: Path, canonical_path: Path, model: str) -> Non
     canonical_path.write_text(json.dumps(canonical, indent=2))
 
 
+def validate_pilot():
+    """Reject accidental full runs before any gateway calls."""
+    if os.environ.get("BENCHMARK_PILOT") != "1":
+        return
+    if os.environ.get("SHARD_ID"):
+        raise SystemExit("Pilot must be separate from numbered shards")
+    if not os.environ.get("BENCHMARK_RUN_ID") or not os.environ.get("BENCHMARK_PROVIDER"):
+        raise SystemExit("Pilot requires named run and provider label")
+    _run_id("pilot", "")
+    if INSTANCES_FILE.resolve() != (CONFIGS / "screening-v2-pilot10.txt").resolve():
+        raise SystemExit("Pilot requires the frozen 10-instance manifest")
+    ids = INSTANCES_FILE.read_text().split()
+    if len(ids) != 10 or len(set(ids)) != 10:
+        raise SystemExit("Pilot requires ten distinct instances")
+    if _cli_version() != "0.2.13" or os.environ.get("BAHULAM_SEARCH_ENGINE") != "v2":
+        raise SystemExit("Pilot requires CLI 0.2.13 and V2")
+    if HARNESS_PARALLEL != 1:
+        raise SystemExit("Pilot must run sequentially")
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", required=True, help="Model slug e.g. openai/gpt-5.6-sol")
@@ -424,6 +477,7 @@ def main() -> None:
     ap.add_argument("--skip-preflight", action="store_true")
     args = ap.parse_args()
 
+    validate_pilot()
     if not B0_TOKEN:
         raise SystemExit("B0_TOKEN or BAHULAM_API_KEY must be set")
 
@@ -470,8 +524,16 @@ def main() -> None:
     rich_predictions = args.output_dir / "predictions-raw.json"
     harness_log = args.output_dir / "harness.log"
     rc = run_harness(args.model, rich_predictions, harness_log)
-    if rc != 0 and not rich_predictions.exists():
+    if rc != 0:
         raise SystemExit(f"harness failed rc={rc} — see {harness_log}")
+
+    raw = json.loads(rich_predictions.read_text())
+    expected = {line.strip() for line in Path(INSTANCES_FILE).read_text().splitlines() if line.strip()}
+    actual = [r["instance_id"] for r in raw["results"]]
+    if len(actual) != len(expected) or set(actual) != expected:
+        raise SystemExit("Incomplete or duplicate manifest coverage; refusing publication")
+    if any(r.get("retryable") is True for r in raw["results"]):
+        raise SystemExit("Retryable setup failures remain; refusing publication")
 
     run_finished_at = _dt.datetime.now(_dt.timezone.utc).isoformat().replace("+00:00", "Z")
 
@@ -481,7 +543,7 @@ def main() -> None:
         _split_predictions(rich_predictions, canonical_predictions, args.model)
         print(f"[screen] wrote canonical {canonical_predictions.name} + rich {rich_predictions.name}", flush=True)
     except Exception as e:
-        print(f"[screen] WARN: canonical split failed: {e}", flush=True)
+        raise SystemExit(f"canonical split failed: {e}")
 
     # 5. partial report v2
     report = build_partial_report(

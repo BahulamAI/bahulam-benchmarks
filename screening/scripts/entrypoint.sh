@@ -3,6 +3,15 @@
 # writes results under /data/screen-<slug>-<date>/, exits.
 set -euo pipefail
 
+# Build-only acceptance does not call the gateway or start the benchmark.
+if [[ "${BENCHMARK_BUILD_ONLY:-0}" == 1 ]]; then
+  [[ "$(jq -r .version /opt/bahulam-cli/package.json)" == "0.2.13" ]]
+  [[ "${BAHULAM_SEARCH_ENGINE:-}" == "v2" ]]
+  node /opt/bahulam-cli/src/terminal/main.mjs --version
+  echo "[build-only] CLI version and V2 selection verified; no inference"
+  exit 0
+fi
+
 if [[ -z "${CANDIDATE_MODEL:-}" ]]; then
   echo "CANDIDATE_MODEL env var required (e.g. openai/gpt-5.6-sol)" >&2
   exit 2
@@ -15,6 +24,23 @@ fi
 DATE="$(date -u +%Y%m%d-%H%M)"
 SLUG="$(echo "$CANDIDATE_MODEL" | tr '/' '-' | tr '.' '-')"
 OUT="${OUTPUT_DIR:-/data/screen-${SLUG}-${DATE}}"
+if [[ "${BENCHMARK_PILOT:-0}" == 1 ]]; then
+  : "${BENCHMARK_RUN_ID:?pilot run ID required}"
+  : "${BENCHMARK_PROVIDER:?provider label required}"
+  [[ "$BENCHMARK_RUN_ID" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$ ]] || exit 2
+  [[ -z "${SHARD_ID:-}" && "${SALVAGE_MODE:-0}" == 0 ]] || exit 2
+  OUT="${OUTPUT_DIR:-/data/screen-${BENCHMARK_RUN_ID}}"
+fi
+if [[ "${SHARD_ID:-}" =~ ^[1-5]$ && "${SALVAGE_MODE:-0}" != 1 ]]; then
+  : "${BENCHMARK_RUN_ID:?shared run ID required}"
+  : "${BENCHMARK_PROVIDER:?provider label required}"
+  [[ "$BENCHMARK_RUN_ID" =~ ^[A-Za-z0-9][A-Za-z0-9_-]{0,100}$ ]] || exit 2
+  [[ "${SCREENING_INSTANCE_FILE:-}" == "screening-300-shard${SHARD_ID}.txt" ]] || exit 2
+  [[ "${BAHULAM_SEARCH_ENGINE:-}" == "v2" ]] || exit 2
+  [[ "$(jq -r .version /opt/bahulam-cli/package.json)" == "0.2.13" ]] || exit 2
+  OUT="${OUTPUT_DIR:-/data/screen-${BENCHMARK_RUN_ID}-shard-${SHARD_ID}}"
+fi
+
 
 # Bahulam CLI writes .gitconfig-dependent tempdirs during headless runs.
 git config --global user.email "screening@bahulam.ai" 2>/dev/null || true
@@ -80,19 +106,15 @@ echo "==============================================================="
 #    salvage) into $OUT before running screen.py. The harness's --skip-done
 #    then skips any instances already patched in the seed, so this shard
 #    picks up only its remaining work.
-if [[ -n "${SHARD_SEED_URL:-}" ]]; then
-  echo "==============================================================="
-  echo "  SEED — fetching pre-completed results from $SHARD_SEED_URL"
-  echo "==============================================================="
-  if curl -fsSL "$SHARD_SEED_URL" -o "$OUT/predictions-raw.json"; then
-    SEED_COUNT=$(jq -r '.results | length' "$OUT/predictions-raw.json" 2>/dev/null || echo 0)
-    SEED_PATCHED=$(jq -r '[.results[] | select(.model_patch != "")] | length' "$OUT/predictions-raw.json" 2>/dev/null || echo 0)
-    echo "[seed] pre-loaded $SEED_COUNT results ($SEED_PATCHED patched) into $OUT/predictions-raw.json"
-  else
-    echo "[seed] fetch failed (curl rc=$?) — proceeding without seed"
-    rm -f "$OUT/predictions-raw.json"
+if [[ -n "${SHARD_SEED_URL:-}" && ! -e "$OUT/predictions-raw.json" ]]; then
+  SEED_TMP="$(mktemp "$OUT/.seed.XXXXXX")"
+  if ! curl -fsSL "$SHARD_SEED_URL" -o "$SEED_TMP" || ! jq -e '.provenance and (.results | type == "array")' "$SEED_TMP" >/dev/null; then
+    rm -f "$SEED_TMP"
+    echo "[seed] invalid or unavailable seed; stopping" >&2
+    exit 2
   fi
-  echo "==============================================================="
+  mv -n "$SEED_TMP" "$OUT/predictions-raw.json"
+  rm -f "$SEED_TMP"
 fi
 
 # ── Live tail of harness.log → container stdout, so `railway logs` streams
@@ -122,8 +144,7 @@ if [[ -x /opt/screen/push-to-benchmarks.sh ]]; then
   echo "==============================================================="
   echo "  Publishing to bahulam-benchmarks"
   echo "==============================================================="
-  OUT="$OUT" CANDIDATE_MODEL="$CANDIDATE_MODEL" /opt/screen/push-to-benchmarks.sh || \
-    echo "[entrypoint] push-to-benchmarks failed rc=$? — continuing anyway"
+  OUT="$OUT" CANDIDATE_MODEL="$CANDIDATE_MODEL" /opt/screen/push-to-benchmarks.sh
   echo "==============================================================="
 fi
 

@@ -1,0 +1,10 @@
+django__django-12915
+psf__requests-2674
+sphinx-doc__sphinx-7738
+sympy__sympy-20322
+mwaskom__seaborn-3407
+pydata__xarray-4493
+pytest-dev__pytest-11148
+scikit-learn__scikit-learn-10508
+matplotlib__matplotlib-23563
+pylint-dev__pylint-7080

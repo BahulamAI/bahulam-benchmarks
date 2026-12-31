@@ -13,7 +13,9 @@ if [[ -z "$RUN_DIR" || ! -d "$RUN_DIR" ]]; then
   exit 2
 fi
 
-SHARDS=("$RUN_DIR"/shard-*/)
+python3 "$(dirname "$0")/validate-shards.py" "$RUN_DIR"
+
+SHARDS=("$RUN_DIR"/shard-[1-5]/)
 if [[ ${#SHARDS[@]} -eq 0 || ! -d "${SHARDS[0]}" ]]; then
   echo "no shard-*/ subdirs found under $RUN_DIR" >&2
   exit 2
@@ -28,7 +30,7 @@ from pathlib import Path
 
 run_dir = Path(sys.argv[1])
 canonical = {}
-for shard in sorted(run_dir.glob("shard-*/")):
+for shard in sorted(run_dir.glob("shard-[1-5]/")):
     p = shard / "predictions.json"
     if not p.exists():
         print(f"  ! {shard.name}: missing predictions.json", file=sys.stderr)
@@ -56,7 +58,7 @@ from pathlib import Path
 run_dir = Path(sys.argv[1])
 merged = {}
 first_meta = None
-for shard in sorted(run_dir.glob("shard-*/")):
+for shard in sorted(run_dir.glob("shard-[1-5]/")):
     p = shard / "predictions-raw.json"
     if not p.exists():
         continue
@@ -70,8 +72,17 @@ for shard in sorted(run_dir.glob("shard-*/")):
 
 rich = dict(first_meta or {})
 rich["results"] = list(merged.values())
-rich["shards_merged"] = len([p for p in run_dir.glob("shard-*/predictions-raw.json")])
+rich["shards_merged"] = len([p for p in run_dir.glob("shard-[1-5]/predictions-raw.json")])
 rich["total"] = len(merged)
+rich.pop("provenance", None)
+rich["shard_provenance"] = [json.loads(p.read_text())["provenance"] for p in sorted(run_dir.glob("shard-[1-5]/predictions-raw.json"))]
+rich["prior_attempts"] = [r for p in sorted(run_dir.glob("shard-[1-5]/predictions-raw.json")) for r in json.loads(p.read_text()).get("prior_attempts", [])]
+rich["total_cost_usd"] = round(sum(json.loads(p.read_text()).get("total_cost_usd", 0) for p in run_dir.glob("shard-[1-5]/predictions-raw.json")), 6)
+rich["avg_cost_usd"] = round(rich["total_cost_usd"] / len(merged), 6)
+rich["passed"] = sum(r.get("status") == "patched" for r in merged.values())
+rich["errors"] = sum(r.get("status") in ("error", "bahulam_failed", "kepler_failed", "no_changes") for r in merged.values())
+rich["failed"] = len(merged) - rich["passed"] - rich["errors"]
+rich["pass_rate"] = round(100 * rich["passed"] / len(merged), 1)
 out = run_dir / "predictions-raw.json"
 out.write_text(json.dumps(rich, indent=2))
 print(f"[merge] wrote {out} ({len(merged)} unique instances from {rich['shards_merged']} shards)")
@@ -87,7 +98,7 @@ from pathlib import Path
 
 run_dir = Path(sys.argv[1])
 shard_reports = []
-for shard in sorted(run_dir.glob("shard-*/")):
+for shard in sorted(run_dir.glob("shard-[1-5]/")):
     p = shard / "screening-report.json"
     if p.exists():
         shard_reports.append(json.loads(p.read_text()))
@@ -180,7 +191,10 @@ if raw_p.exists():
         if ((r.get("kepler") or {}).get("tools") or 0) == 0
         and ((r.get("kepler") or {}).get("duration_s") or 0) >= 500
     )
-    tool_emit_rate = round((n - zero_tool) / n, 4) if n else 0
+    observed = [((r.get("kepler") or {}).get("telemetry") or {}) for r in results]
+    counts = [t.get("tools_emitted") for t in observed]
+    tool_emit_rate = round(sum(v > 0 for v in counts) / n, 4) if n and all(v is not None for v in counts) else None
+    merged["telemetry_audit"] = {"complete_instances": sum(t.get("terminal_state") == "complete" for t in observed), "tool_count_observed": sum(v is not None for v in counts), "unknown_metrics": ["actual_provider", "actual_engine", "index_duration_ms", "retrieved_context_tokens", "cache_hit_pct", "reasoning_token_ratio", "settled_cost_usd"]}
 
     merged["metrics"] = {
         "instances_submitted": n,
@@ -191,7 +205,8 @@ if raw_p.exists():
         "avg_duration_s": round(sum(merged["distributions"]["duration_s"].get("sum") for _ in [1]) / n, 1) if n else 0,
         "avg_input_tokens": int(totals["input_tokens"] / n) if n else 0,
         "avg_output_tokens": int(totals["output_tokens"] / n) if n else 0,
-        "cache_hit_pct": round(totals["cache_read_tokens"] / totals["input_tokens"], 4) if totals["input_tokens"] else None,
+        "cache_hit_pct": None,
+        "reasoning_token_ratio": None,
         "harness_cost_usd": totals["harness_cost_usd"],
         "harness_cost_per_patched_usd": round(totals["harness_cost_usd"] / patched, 4) if patched else None,
         "total_tools_invoked": totals["tools_invoked"],
@@ -205,6 +220,9 @@ if raw_p.exists():
         default=merged.get("run_started_at"),
     )
 
+for field in ("cache_read_tokens", "cache_write_tokens", "reasoning_tokens"):
+    merged["totals"][field] = None
+merged["cache"] = {"cache_read_tokens": None, "cache_write_tokens": None, "cache_hit_ratio_input": None}
 out = run_dir / "screening-report.json"
 out.write_text(json.dumps(merged, indent=2))
 print(f"[merge] wrote aggregated {out} — patched={merged['metrics'].get('patched')}/{merged['metrics'].get('instances_submitted')}")

@@ -9,17 +9,19 @@ Usage:
 
 Flow per instance:
     1. Clone repo at base_commit
-    2. Apply test patch (the failing test)
+    2. Keep evaluator test and reference patches hidden
     3. Run: kepler --headless -p "Fix: {problem_statement}"
     4. Collect file changes (git diff)
-    5. Run test suite
-    6. Score: PASS (tests pass) or FAIL
+    5. Keep official tests on VM1
+    6. Report patch generation, not official resolution
     7. Record results to benchmark/results/
 
 Requires: pip install swebench datasets
 """
 
 import argparse
+import hashlib
+import tempfile
 import json
 import os
 import shutil
@@ -33,111 +35,144 @@ RESULTS_DIR = Path(__file__).parent.parent / "results"
 WORKDIR = Path("/tmp/kepler-swe-bench")
 
 
+INFERENCE_FIELDS = ("instance_id", "repo", "base_commit", "problem_statement")
+TEST_POLICY = "held-out-tests-v1"
+
+def inference_row(row):
+    """Only issue and base revision data may cross the inference boundary."""
+    return {key: row[key] for key in INFERENCE_FIELDS}
+
 def load_dataset(dataset_name: str, limit: int = None):
-    """Load SWE-bench dataset from HuggingFace."""
-    try:
-        from datasets import load_dataset
-    except ImportError:
-        print("Install datasets: pip install datasets", file=sys.stderr)
-        sys.exit(1)
-
-    if dataset_name == "lite":
-        ds = load_dataset("princeton-nlp/SWE-bench_Lite", split="test")
-    elif dataset_name == "verified":
-        ds = load_dataset("princeton-nlp/SWE-bench_Verified", split="test")
-    else:
-        ds = load_dataset("princeton-nlp/SWE-bench", split="test")
-
-    instances = list(ds)
+    """Download gold-bearing dataset in a disposable cache, then discard it."""
+    names = {"lite": "princeton-nlp/SWE-bench_Lite",
+             "verified": "princeton-nlp/SWE-bench_Verified",
+             "full": "princeton-nlp/SWE-bench"}
+    with tempfile.TemporaryDirectory(prefix="benchmark-dataset-") as cache:
+        keys = {"HF_HOME": cache, "HF_DATASETS_CACHE": cache + "/datasets",
+                "HF_HUB_CACHE": cache + "/hub", "HUGGINGFACE_HUB_CACHE": cache + "/hub",
+                "HF_ASSETS_CACHE": cache + "/assets", "HF_XET_CACHE": cache + "/xet"}
+        old = {k: os.environ.get(k) for k in keys}
+        try:
+            os.environ.update(keys)
+            from datasets import load_dataset
+            ds = load_dataset(names[dataset_name], split="test", cache_dir=cache + "/datasets")
+            safe = ds.select_columns(list(INFERENCE_FIELDS))
+            instances = [inference_row(row) for row in safe]
+            del safe, ds
+        finally:
+            for key, value in old.items():
+                if value is None:
+                    os.environ.pop(key, None)
+                else:
+                    os.environ[key] = value
     if limit:
         instances = instances[:limit]
-
-    print(f"Loaded {len(instances)} instances from SWE-bench {dataset_name}", file=sys.stderr)
+    print(f"Loaded {len(instances)} sanitized instances from SWE-bench {dataset_name}", file=sys.stderr)
     return instances
 
 
+def _git(repo_dir, *args, input=None, env=None, timeout=120):
+    return subprocess.run(["git", *args], cwd=repo_dir, input=input,
+                          capture_output=True, check=True, env=env, timeout=timeout)
+
+
 def setup_repo(instance: dict) -> Path:
-    """Clone repo and checkout base commit."""
-    repo = instance["repo"]
-    base_commit = instance["base_commit"]
+    """Each attempt gets an isolated checkout; fail closed on wrong revision."""
+    repo, base = instance["repo"], instance["base_commit"]
+    WORKDIR.mkdir(parents=True, exist_ok=True)
+    repo_dir = Path(tempfile.mkdtemp(prefix="instance-", dir=WORKDIR))
+    try:
+        # No target fix or future history in the local object database.
+        _git(repo_dir, "init")
+        _git(repo_dir, "remote", "add", "origin", f"https://github.com/{repo}.git")
+        _git(repo_dir, "fetch", "--depth=1", "--no-tags", "origin", base, timeout=300)
+        _git(repo_dir, "checkout", "--detach", "FETCH_HEAD", timeout=120)
+        _git(repo_dir, "remote", "remove", "origin")
+        actual = _git(repo_dir, "rev-parse", "HEAD").stdout.decode().strip()
+        if actual != base.lower():
+            raise RuntimeError(f"checkout did not resolve to requested base {base}")
+        return repo_dir
+    except BaseException:
+        shutil.rmtree(repo_dir, ignore_errors=True)
+        raise
 
-    repo_dir = WORKDIR / repo.replace("/", "__") / base_commit[:8]
-    if repo_dir.exists():
-        shutil.rmtree(repo_dir)
-
-    repo_dir.mkdir(parents=True, exist_ok=True)
-
-    # Clone full repo (shallow clone misses old commits)
-    result = subprocess.run(
-        ["git", "clone", f"https://github.com/{repo}.git", str(repo_dir)],
-        capture_output=True, timeout=300,
-    )
-    if result.returncode != 0:
-        # Fallback to shallow clone + fetch
-        subprocess.run(
-            ["git", "clone", "--depth", "1", f"https://github.com/{repo}.git", str(repo_dir)],
-            capture_output=True, timeout=120,
-        )
-        subprocess.run(
-            ["git", "fetch", "--depth", "100", "origin", base_commit],
-            capture_output=True, cwd=repo_dir, timeout=120,
-        )
-
-    # Checkout the specific base commit
-    checkout = subprocess.run(
-        ["git", "checkout", base_commit],
-        capture_output=True, cwd=repo_dir, timeout=30,
-    )
-    if checkout.returncode != 0:
-        print(f"  WARNING: git checkout {base_commit[:8]} failed", file=sys.stderr)
-
-    # Verify files exist
-    py_count = len(list(repo_dir.rglob("*.py")))
-    print(f"  Repo ready: {py_count} .py files", file=sys.stderr)
-
-    return repo_dir
-
-
-def apply_test_patch(repo_dir: Path, instance: dict) -> bool:
-    """Apply the test patch (failing test to verify the fix)."""
-    test_patch = instance.get("test_patch", "")
-    if not test_patch:
-        return True
-
-    patch_file = repo_dir / "test_patch.diff"
-    patch_file.write_text(test_patch)
-
-    result = subprocess.run(
-        ["git", "apply", "--check", str(patch_file)],
-        capture_output=True, cwd=repo_dir,
-    )
-
-    if result.returncode != 0:
-        # Try with more relaxed options
-        result = subprocess.run(
-            ["git", "apply", "--3way", str(patch_file)],
-            capture_output=True, cwd=repo_dir,
-        )
-
-    if result.returncode != 0:
-        return False
-
-    subprocess.run(
-        ["git", "apply", str(patch_file)],
-        capture_output=True, cwd=repo_dir,
-    )
-    # Commit the test patch so git diff later captures only the agent's changes
-    subprocess.run(
-        ["git", "add", "-A"], capture_output=True, cwd=repo_dir,
-    )
-    subprocess.run(
-        ["git", "commit", "-m", "test patch applied", "--allow-empty"],
-        capture_output=True, cwd=repo_dir,
-    )
-    return True
 
 
 KEPLER_MAIN = Path(__file__).parent.parent.parent / "src" / "terminal" / "main.mjs"
+
+
+def extract_telemetry(stdout, returncode=None, timed_out=False):
+    """Capture safe JSONL metadata only; never publish tool arguments/output or prompts."""
+    if isinstance(stdout, bytes):
+        stdout = stdout.decode("utf-8", errors="replace")
+    events = []
+    invalid = 0
+    for line in (stdout or "").splitlines():
+        if not line.strip():
+            continue
+        try:
+            event = json.loads(line)
+            if not isinstance(event, dict):
+                raise ValueError("not an event object")
+            events.append(event)
+        except (ValueError, TypeError):
+            invalid += 1
+    completed = [e for e in events if e.get("type") == "complete"]
+    errors = [e for e in events if e.get("type") in ("error", "timeout", "cost_exceeded")]
+    complete = completed[-1] if completed else {}
+    usage = complete.get("usage") or {}
+    if not isinstance(usage, dict):
+        usage = {}
+    def metric(obj, key):
+        v = obj.get(key)
+        return v if type(v) in (int, float) and v >= 0 and v < float("inf") else None
+    tools = ("search_code", "search_project_context")
+    calls, results = {}, {}
+    uncorrelated = 0
+    for e in events:
+        if e.get("tool") not in tools:
+            continue
+        if e.get("type") not in ("tool_call", "tool_result"):
+            continue
+        cid = e.get("call_id")
+        if not isinstance(cid, str) or not cid:
+            uncorrelated += 1
+            continue
+        key = (e["tool"], cid)
+        if e["type"] == "tool_call":
+            args = e.get("args") or {}
+            engine = args.get("engine") if isinstance(args, dict) else None
+            calls[key] = engine if engine in ("v1", "v2") else None
+        else:
+            results[key] = {"duration_ms": metric(e, "duration_ms"),
+                            "success": e.get("success") if type(e.get("success")) is bool else None}
+    retrieval = []
+    for key in sorted(calls.keys() | results.keys()):
+        retrieval.append({"tool": key[0], "call_observed": key in calls,
+                          "result_observed": key in results,
+                          "engine_argument": calls.get(key),
+                          **results.get(key, {"duration_ms": None, "success": None})})
+    return {
+        "terminal_state": "timeout" if timed_out else "error_event" if errors else
+                          "complete" if len(completed) == 1 and returncode == 0 else "incomplete",
+        "process_exit_code": returncode,
+        "complete_events": len(completed),
+        "error_events": len(errors),
+        "invalid_jsonl_lines": invalid,
+        "tools_emitted": metric(complete, "tools"),
+        "turns": metric(complete, "turns"),
+        "cli_reported_cost_usd": metric(complete, "cost_usd"),
+        "usage": {k: metric(usage, k) for k in ("input_tokens", "output_tokens",
+                    "cache_read", "cache_write", "reasoning_tokens")},
+        "retrieval": retrieval,
+        "uncorrelated_retrieval_events": uncorrelated,
+        "text_context_receipts": sum(e.get("type") == "text_context_receipt" for e in events),
+        "session_hashes": sorted({hashlib.sha256(e["session_id"].encode()).hexdigest()
+             for e in events if e.get("type") == "session_info" and isinstance(e.get("session_id"), str)}),
+        # Headless omits tool result content, actual provider and V2 route proof.
+        "actual_provider": None, "actual_engine": None,
+        "index_duration_ms": None, "retrieved_context_tokens": None,
+    }
 
 
 def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, debug: bool = False) -> dict:
@@ -150,7 +185,7 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
         f"Fix the following issue in the code at {repo_abs}. "
         f"Use search_code to find the relevant file, read_file to understand the code, "
         f"then edit_file with ABSOLUTE paths to fix it. You MUST call edit_file.\n\n"
-        f"After editing, run the tests to verify your fix. "
+        f"After editing, run existing repository tests to verify your fix. "
         f"If tests fail, read the error, fix your code, and re-test.{test_hint}\n\n"
         f"{problem}"
     )
@@ -184,7 +219,9 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
         for line in result.stdout.strip().split("\n"):
             if line.strip():
                 try:
-                    events.append(json.loads(line))
+                    event = json.loads(line)
+                    if isinstance(event, dict):
+                        events.append(event)
                 except json.JSONDecodeError:
                     pass
 
@@ -200,8 +237,10 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
             (debug_dir / f"{instance_id}_stderr.txt").write_text(result.stderr or "")
             print(f"  [DEBUG] Saved to {debug_dir / instance_id}_*.txt", file=sys.stderr)
 
+        evidence = extract_telemetry(result.stdout, result.returncode)
         return {
-            "success": result.returncode == 0,
+            "success": evidence["terminal_state"] == "complete",
+            "telemetry": evidence,
             "duration_s": round(duration, 1),
             "cost_usd": complete_event.get("cost_usd", 0),
             "tools": complete_event.get("tools", 0),
@@ -212,8 +251,9 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
             "events": events,
             "stderr": result.stderr[-500:] if result.stderr else "",
         }
-    except subprocess.TimeoutExpired:
+    except subprocess.TimeoutExpired as exc:
         return {
+            "telemetry": extract_telemetry(exc.stdout, timed_out=True),
             "success": False,
             "duration_s": timeout,
             "cost_usd": 0,
@@ -223,6 +263,7 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
         }
     except Exception as e:
         return {
+            "telemetry": extract_telemetry(None),
             "success": False,
             "duration_s": time.time() - start,
             "cost_usd": 0,
@@ -232,13 +273,22 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
         }
 
 
-def collect_patch(repo_dir: Path) -> str:
-    """Collect the git diff of Kepler's changes."""
-    result = subprocess.run(
-        ["git", "diff"],
-        capture_output=True, text=True, cwd=repo_dir,
-    )
-    return result.stdout
+def collect_patch(repo_dir: Path, baseline: str) -> str:
+    """Snapshot final working tree using a temporary index; include staged/new/committed edits."""
+    with tempfile.TemporaryDirectory(prefix="bahulam-index-") as tmp:
+        index = Path(tmp) / "index"
+        # Seed from actual index, so already-staged files ignored by repo rules survive.
+        actual = Path(_git(repo_dir, "rev-parse", "--git-path", "index").stdout.decode().strip())
+        if not actual.is_absolute():
+            actual = repo_dir / actual
+        if actual.exists():
+            shutil.copyfile(actual, index)
+        env = dict(os.environ, GIT_INDEX_FILE=str(index))
+        if not index.exists():
+            _git(repo_dir, "read-tree", "HEAD", env=env)
+        _git(repo_dir, "add", "-A", env=env)
+        return _git(repo_dir, "diff", "--cached", "--binary", "--no-ext-diff",
+                    baseline, "--", env=env).stdout.decode("utf-8")
 
 
 def run_tests(repo_dir: Path, instance: dict) -> dict:
@@ -325,62 +375,35 @@ def run_instance(instance: dict, model: str, timeout: int = 600, debug: bool = F
         "timestamp": datetime.now().isoformat(),
     }
 
-    # 1. Setup repo
-    print("  [1/5] Cloning repo...", file=sys.stderr)
+    repo_dir = None
+    dispatched = False
     try:
         repo_dir = setup_repo(instance)
-    except Exception as e:
-        result.update({"status": "error", "error": f"Clone failed: {e}"})
+        baseline = _git(repo_dir, "rev-parse", "HEAD").stdout.decode().strip()
+        if baseline != instance["base_commit"].lower():
+            raise RuntimeError("Inference checkout does not match base")
+        dispatched = True
+        kepler_result = run_kepler(repo_dir, inference_row(instance), model, timeout, debug=debug)
+        result["kepler"] = {k: kepler_result.get(k, default) for k, default in {
+            "success": False, "duration_s": 0, "cost_usd": 0, "tools": 0,
+            "tool_breakdown": {}, "sub_agents": [], "stagnation_triggers": 0, "usage": {},
+            "telemetry": None
+        }.items()}
+        if not kepler_result["success"]:
+            result.update(status="bahulam_failed", error=kepler_result.get("stderr", "")[:200],
+                          retryable=False)
+            return result
+        model_patch = collect_patch(repo_dir, baseline)
+        result.update(model_patch=model_patch, patch_lines=len(model_patch.splitlines()),
+                      status="patched" if model_patch.strip() else "no_changes", retryable=False)
         return result
-
-    # 2. Apply test patch
-    print("  [2/5] Applying test patch...", file=sys.stderr)
-    if not apply_test_patch(repo_dir, instance):
-        result.update({"status": "error", "error": "Test patch failed"})
+    except Exception as exc:
+        # Only pre-dispatch infrastructure failures are automatically eligible for retry.
+        result.update(status="error", error=str(exc)[:500], retryable=not dispatched)
         return result
-
-    # 3. Run Kepler
-    print(f"  [3/5] Running Kepler (model={model}, timeout={timeout}s)...", file=sys.stderr)
-    kepler_result = run_kepler(repo_dir, instance, model, timeout, debug=debug)
-    result["kepler"] = {
-        "success": kepler_result["success"],
-        "duration_s": kepler_result["duration_s"],
-        "cost_usd": kepler_result["cost_usd"],
-        "tools": kepler_result["tools"],
-        "tool_breakdown": kepler_result.get("tool_breakdown", {}),
-        "sub_agents": kepler_result.get("sub_agents", []),
-        "stagnation_triggers": kepler_result.get("stagnation_triggers", 0),
-        "usage": kepler_result.get("usage", {}),
-    }
-
-    if not kepler_result["success"]:
-        result.update({"status": "bahulam_failed", "error": kepler_result["stderr"][:200]})
-        return result
-
-    # 4. Collect patch
-    print("  [4/5] Collecting changes...", file=sys.stderr)
-    patch = collect_patch(repo_dir)
-    result["patch_lines"] = len(patch.split("\n")) if patch else 0
-    result["model_patch"] = patch  # Store actual diff for swebench eval
-
-    if not patch.strip():
-        result.update({"status": "no_changes", "error": "Kepler made no file changes"})
-        return result
-
-    # 5. Skip inline tests (swebench Docker eval handles this properly)
-    result["status"] = "patched"
-
-    icon = "✓" if result["status"] == "PASS" else "✗"
-    cost = f"${kepler_result['cost_usd']:.3f}" if kepler_result["cost_usd"] else "?"
-    print(f"  {icon} {result['status']}  ({kepler_result['duration_s']}s, {cost})", file=sys.stderr)
-
-    # Cleanup
-    try:
-        shutil.rmtree(repo_dir)
-    except Exception:
-        pass
-
-    return result
+    finally:
+        if repo_dir:
+            shutil.rmtree(repo_dir, ignore_errors=True)
 
 
 def normalize_result(result: dict) -> dict:
@@ -408,157 +431,137 @@ def result_cost(result: dict) -> float:
     return result.get("kepler", {}).get("cost_usd", 0)
 
 
+def atomic_json(path, payload):
+    path = Path(path)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fd, temporary = tempfile.mkstemp(prefix=f".{path.name}.", dir=path.parent)
+    try:
+        with os.fdopen(fd, "w") as f:
+            json.dump(payload, f, indent=2)
+            f.flush()
+            os.fsync(f.fileno())
+        os.replace(temporary, path)
+    finally:
+        if os.path.exists(temporary):
+            os.unlink(temporary)
+
+
+def provenance(args, instances):
+    cli_path = KEPLER_MAIN.parents[2] / "package.json"
+    cli_version = json.loads(cli_path.read_text())["version"] if cli_path.is_file() else "unavailable"
+    dataset_identity = [(i["instance_id"], i.get("base_commit")) for i in instances]
+    return {
+        "run_id": os.environ.get("BENCHMARK_RUN_ID", ""),
+        "shard_id": os.environ.get("SHARD_ID", ""),
+        "dataset": args.dataset,
+        "model": args.model,
+        "provider": os.environ.get("BENCHMARK_PROVIDER", ""),
+        "cli_version": cli_version,
+        "harness_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "manifest_sha256": hashlib.sha256(json.dumps(sorted(dataset_identity)).encode()).hexdigest(),
+        "timeout_s": args.timeout,
+        "search_engine": os.environ.get("BAHULAM_SEARCH_ENGINE", "v2"),
+        "test_policy": TEST_POLICY,
+    }
+
+
 def main():
     parser = argparse.ArgumentParser(description="Kepler SWE-bench Harness")
     parser.add_argument("--dataset", default="lite", choices=["lite", "verified", "full"])
     parser.add_argument("--model", default="deepseek/deepseek-chat-v3-0324")
-    parser.add_argument("--limit", type=int, help="Max instances to run")
-    parser.add_argument("--instance", help="Run a specific instance ID")
-    parser.add_argument("--instance-file", help="File with instance IDs to run (one per line)")
-    parser.add_argument("--timeout", type=int, default=600, help="Timeout per instance (seconds)")
-    parser.add_argument("--output", help="Output file (default: results/<model>_<dataset>.json)")
-    parser.add_argument("--parallel", type=int, default=1, help="Number of parallel instances (default: 1)")
-    parser.add_argument("--debug", action="store_true", help="Save raw agent output for debugging")
-    parser.add_argument("--skip-done", action="store_true", help="Skip instances already in output file")
+    parser.add_argument("--limit", type=int)
+    parser.add_argument("--instance")
+    parser.add_argument("--instance-file")
+    parser.add_argument("--timeout", type=int, default=600)
+    parser.add_argument("--output")
+    parser.add_argument("--parallel", type=int, default=1)
+    parser.add_argument("--debug", action="store_true")
+    parser.add_argument("--skip-done", action="store_true")
     args = parser.parse_args()
-
-    RESULTS_DIR.mkdir(parents=True, exist_ok=True)
-    WORKDIR.mkdir(parents=True, exist_ok=True)
-
-    # Load dataset
+    if args.parallel < 1 or args.timeout < 1:
+        parser.error("parallel and timeout must be positive")
     instances = load_dataset(args.dataset, args.limit)
-
     if args.instance:
         instances = [i for i in instances if i["instance_id"] == args.instance]
         if not instances:
-            print(f"Instance not found: {args.instance}", file=sys.stderr)
-            sys.exit(1)
-
+            parser.error("instance not found")
     if args.instance_file:
-        with open(args.instance_file) as f:
-            target_ids = set(line.strip() for line in f if line.strip())
-        instances = [i for i in instances if i["instance_id"] in target_ids]
-        print(f"Instance file: {len(target_ids)} IDs, {len(instances)} matched in dataset", file=sys.stderr)
-
-    # Skip already-done instances
-    results = []
-    if args.skip_done:
-        model_slug = args.model.replace("/", "_")
-        output_path = args.output or str(RESULTS_DIR / f"{model_slug}_{args.dataset}.json")
-        if Path(output_path).exists():
-            try:
-                existing = json.load(open(output_path))
-                results = [
-                    normalize_result(result)
-                    for result in existing.get("results", [])
-                ]
-                done_ids = set(r["instance_id"] for r in results)
-                before = len(instances)
-                instances = [i for i in instances if i["instance_id"] not in done_ids]
-                print(f"Skip-done: {len(done_ids)} already done, {len(instances)} remaining (from {before})", file=sys.stderr)
-            except Exception as e:
-                print(f"Skip-done: could not load {output_path}: {e}", file=sys.stderr)
-
-    # Run instances (sequential or parallel)
-    passed, failed, errors = summarize_results(results)
-
-    # Incremental results file — write after each instance so nothing is lost on kill
-    model_slug = args.model.replace("/", "_")
-    output_path = args.output or str(RESULTS_DIR / f"{model_slug}_{args.dataset}.json")
-
-    def save_incremental():
-        """Save results after every completed instance."""
-        total = len(results)
-        summary = {
-            "benchmark": f"swe-bench-{args.dataset}",
-            "model": args.model,
-            "timestamp": datetime.now().isoformat(),
-            "total": total,
-            "passed": passed,
-            "failed": failed,
-            "errors": errors,
-            "pass_rate": round((passed / total * 100) if total > 0 else 0, 1),
-            "total_cost_usd": round(sum(result_cost(r) for r in results), 3),
-            "avg_cost_usd": round(sum(result_cost(r) for r in results) / total if total > 0 else 0, 3),
-            "results": results,
-        }
-        with open(output_path, "w") as f:
-            json.dump(summary, f, indent=2)
-
-    if args.parallel > 1:
-        # Parallel execution
-        from concurrent.futures import ProcessPoolExecutor, as_completed
-        print(f"\nRunning {len(instances)} instances with {args.parallel} workers...", file=sys.stderr)
-
-        with ProcessPoolExecutor(max_workers=args.parallel) as executor:
-            future_to_instance = {
-                executor.submit(run_instance, inst, args.model, args.timeout, args.debug): inst
-                for inst in instances
-            }
-            for i, future in enumerate(as_completed(future_to_instance)):
-                result = future.result()
-                results.append(result)
-                status = result.get("status", "?")
-                icon = "✓" if status == "patched" else "✗"
-                cost = result_cost(result)
-                print(f"  [{i+1}/{len(instances)}] {icon} {result['instance_id']}  ({status}, ${cost:.3f})", file=sys.stderr)
-
-                if status == "patched":
-                    passed += 1
-                elif status in ("error", "bahulam_failed", "kepler_failed", "no_changes"):
-                    errors += 1
+        requested = [line.strip() for line in Path(args.instance_file).read_text().splitlines() if line.strip()]
+        if len(requested) != len(set(requested)):
+            parser.error("duplicate instance IDs in manifest")
+        instances = [i for i in instances if i["instance_id"] in set(requested)]
+        if {i["instance_id"] for i in instances} != set(requested):
+            parser.error("manifest does not match dataset")
+    ids = [i["instance_id"] for i in instances]
+    if not ids or len(ids) != len(set(ids)):
+        parser.error("empty or duplicate dataset selection")
+    identity = provenance(args, instances)
+    if identity["shard_id"] and not all(identity[k] for k in ("run_id", "provider")):
+        parser.error("sharded runs require BENCHMARK_RUN_ID and BENCHMARK_PROVIDER")
+    if identity["shard_id"] and (identity["cli_version"] != "0.2.13"
+                                 or identity["search_engine"] != "v2"):
+        parser.error("sharded runs require CLI 0.2.13 and V2")
+    output = Path(args.output or RESULTS_DIR / f"{args.model.replace('/', '_')}_{args.dataset}.json")
+    results = {}
+    attempts = []
+    if output.exists():
+        if not args.skip_done:
+            parser.error("output already exists; use a new run or validated --skip-done")
+        try:
+            existing = json.loads(output.read_text())
+            if existing.get("provenance") != identity:
+                raise ValueError("checkpoint provenance mismatch")
+            old = existing["results"]
+            old_ids = [r["instance_id"] for r in old]
+            if len(old_ids) != len(set(old_ids)) or not set(old_ids) <= set(ids):
+                raise ValueError("checkpoint scope mismatch")
+            attempts = existing.get("prior_attempts", [])
+            for row in old:
+                row = normalize_result(row)
+                if row.get("status") == "error" and row.get("retryable") is True:
+                    attempts.append(row)
                 else:
-                    failed += 1
-
-                save_incremental()
+                    results[row["instance_id"]] = row
+        except (ValueError, KeyError, TypeError, OSError) as exc:
+            parser.error(f"checkpoint rejected without overwrite: {exc}")
+    def save():
+        rows = [results[i] for i in ids if i in results]
+        passed, failed, errors = summarize_results(rows)
+        total = len(rows)
+        # Retain prior retry attempts for accounting; never silently discard them.
+        cost = sum(result_cost(r) for r in rows + attempts)
+        atomic_json(output, {
+            "benchmark": f"swe-bench-{args.dataset}", "model": args.model,
+            "timestamp": datetime.now().isoformat(), "provenance": identity,
+            "total": total, "passed": passed, "failed": failed, "errors": errors,
+            "pass_rate": round(100 * passed / total, 1) if total else 0,
+            "total_cost_usd": round(cost, 6), "avg_cost_usd": round(cost / total, 6) if total else 0,
+            "prior_attempts": attempts, "results": rows,
+        })
+    pending = [i for i in instances if i["instance_id"] not in results]
+    def receive(instance, row):
+        if row.get("instance_id") != instance["instance_id"]:
+            raise RuntimeError("worker returned wrong instance ID")
+        results[row["instance_id"]] = row
+        save()
+        print(f"[{len(results)}/{len(ids)}] {row['instance_id']} ({row.get('status')})", file=sys.stderr)
+    if args.parallel > 1:
+        from concurrent.futures import ProcessPoolExecutor, as_completed
+        with ProcessPoolExecutor(max_workers=args.parallel) as executor:
+            futures = {executor.submit(run_instance, inst, args.model, args.timeout, args.debug): inst for inst in pending}
+            for future in as_completed(futures):
+                inst = futures[future]
+                # A process failure may have dispatched inference: never automatically retry.
+                try:
+                    row = future.result()
+                except Exception as exc:
+                    row = {"instance_id": inst["instance_id"], "status": "error", "error": str(exc)[:500], "retryable": False}
+                receive(inst, row)
     else:
-        # Sequential execution
-        for i, instance in enumerate(instances):
-            print(f"\n[{i+1}/{len(instances)}]", file=sys.stderr)
-            result = run_instance(instance, args.model, args.timeout, debug=args.debug)
-            results.append(result)
-
-            if result["status"] == "patched":
-                passed += 1
-            elif result["status"] in ("error", "bahulam_failed", "kepler_failed", "no_changes"):
-                errors += 1
-            else:
-                failed += 1
-
-            save_incremental()
-
-    # Summary
-    total = len(results)
-    pass_rate = (passed / total * 100) if total > 0 else 0
-    total_cost = sum(result_cost(r) for r in results)
-    avg_cost = total_cost / total if total > 0 else 0
-
-    summary = {
-        "benchmark": f"swe-bench-{args.dataset}",
-        "model": args.model,
-        "timestamp": datetime.now().isoformat(),
-        "total": total,
-        "passed": passed,
-        "failed": failed,
-        "errors": errors,
-        "pass_rate": round(pass_rate, 1),
-        "total_cost_usd": round(total_cost, 3),
-        "avg_cost_usd": round(avg_cost, 3),
-        "results": results,
-    }
-
-    print(f"\n{'='*60}", file=sys.stderr)
-    print(f"RESULTS: {passed}/{total} passed ({pass_rate:.1f}%)", file=sys.stderr)
-    print(f"COST: ${total_cost:.3f} total, ${avg_cost:.3f} avg per instance", file=sys.stderr)
-    print(f"MODEL: {args.model}", file=sys.stderr)
-    print(f"{'='*60}", file=sys.stderr)
-
-    # Save results
-    model_slug = args.model.replace("/", "_")
-    output_path = args.output or str(RESULTS_DIR / f"{model_slug}_{args.dataset}.json")
-    with open(output_path, "w") as f:
-        json.dump(summary, f, indent=2)
-    print(f"Results saved to: {output_path}", file=sys.stderr)
+        for inst in pending:
+            receive(inst, run_instance(inst, args.model, args.timeout, args.debug))
+    save()
+    print(f"Results saved to {output}", file=sys.stderr)
 
 
 if __name__ == "__main__":
