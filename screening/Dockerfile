@@ -26,7 +26,7 @@ ENV DEBIAN_FRONTEND=noninteractive \
 
 # --- OS deps: git for repo clones, curl+nodejs for the CLI, jq for one-liners ---
 RUN apt-get update -qq && apt-get install -y --no-install-recommends \
-        git curl ca-certificates jq gnupg \
+        git curl ca-certificates jq gnupg util-linux \
     && curl -fsSL https://deb.nodesource.com/setup_${NODE_VERSION}.x | bash - \
     && apt-get install -y --no-install-recommends nodejs \
     && rm -rf /var/lib/apt/lists/*

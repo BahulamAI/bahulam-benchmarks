@@ -25,7 +25,9 @@ import tempfile
 import json
 import os
 import re
+import secrets
 import shutil
+import stat
 import subprocess
 import sys
 import time
@@ -34,6 +36,56 @@ from pathlib import Path
 
 RESULTS_DIR = Path(__file__).parent.parent / "results"
 WORKDIR = Path("/tmp/kepler-swe-bench")
+VOLUME_ROOT = Path("/data")
+
+
+def numbered_shard():
+    return os.environ.get("SHARD_ID") in {"1", "2", "3", "4", "5"}
+
+
+def prepare_shard_identity(repo_dir, private_dir):
+    """Keep the publisher privileged; give each attempt a non-reused UID."""
+    volume = VOLUME_ROOT.lstat()
+    if (os.geteuid() != 0 or not stat.S_ISDIR(volume.st_mode)
+            or volume.st_uid != 0 or stat.S_IMODE(volume.st_mode) != 0o700):
+        raise RuntimeError("Shard requires root and a private root-owned /data")
+    setpriv = shutil.which("setpriv")
+    if not setpriv:
+        raise RuntimeError("Shard requires setpriv")
+
+    # Retain the claims for this container's lifetime; surviving subprocesses
+    # must not inherit access to the next attempt's private files.
+    claims = WORKDIR / "identity-claims"
+    claims.mkdir(mode=0o700, exist_ok=True)
+    while True:
+        uid = 100000 + secrets.randbelow(1000000)
+        try:
+            (claims / str(uid)).mkdir()
+            break
+        except FileExistsError:
+            continue
+
+    private_dir.chmod(0o711)
+    env = {key: os.environ[key] for key in (
+        "PATH", "LANG", "LC_ALL", "B0_TOKEN", "BAHULAM_GATEWAY_URL",
+        "BAHULAM_RUNTIME_MODE", "BAHULAM_SEARCH_ENGINE", "LLM_GATEWAY",
+        "TARANG_ENV",
+    ) if key in os.environ}
+    env.update(HOME=str(private_dir / "home"), BAHULAM_HOME=str(private_dir / "bahulam"),
+               TMPDIR=str(private_dir / "tmp"), USER="benchmark", LOGNAME="benchmark",
+               GIT_AUTHOR_NAME="Screening", GIT_AUTHOR_EMAIL="screening@bahulam.ai",
+               GIT_COMMITTER_NAME="Screening", GIT_COMMITTER_EMAIL="screening@bahulam.ai")
+    for name in ("home", "bahulam", "tmp", "receipt"):
+        directory = private_dir / name
+        directory.mkdir(mode=0o700)
+        os.chown(directory, uid, uid)
+    for root, dirs, files in os.walk(repo_dir):
+        for name in dirs + files:
+            os.chown(Path(root) / name, uid, uid, follow_symlinks=False)
+    repo_dir.chmod(0o700)
+    os.chown(repo_dir, uid, uid)
+    prefix = [setpriv, "--no-new-privs", "--"]
+    return prefix, env, {"user": uid, "group": uid, "extra_groups": [], "umask": 0o077}
 
 
 INFERENCE_FIELDS = ("instance_id", "repo", "base_commit", "problem_statement")
@@ -182,8 +234,13 @@ def read_retrieval_receipts(path: Path, telemetry: dict) -> dict:
     records = []
     status = "observation_incomplete"
     try:
-        if path.is_file() and path.stat().st_size <= 256 * 1024:
-            rows = json.loads(path.read_text(encoding="utf-8"))
+        flags = os.O_RDONLY | getattr(os, "O_NOFOLLOW", 0) | getattr(os, "O_NONBLOCK", 0)
+        with os.fdopen(os.open(path, flags), "rb") as receipt:
+            if not stat.S_ISREG(os.fstat(receipt.fileno()).st_mode):
+                raise ValueError("Invalid receipt file")
+            payload = receipt.read(256 * 1024 + 1)
+        if len(payload) <= 256 * 1024:
+            rows = json.loads(payload)
             for row in rows:
                 if "call" not in row:
                     if row["status"] in ("v2_observed", "not_invoked", "retrieval_unverified"):
@@ -218,8 +275,11 @@ def read_retrieval_receipts(path: Path, telemetry: dict) -> dict:
     return {"status": status, "records": records}
 
 
-def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, debug: bool = False) -> dict:
+def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, debug: bool = False,
+               *, isolation=None) -> dict:
     """Run Kepler in headless mode on the instance."""
+    if numbered_shard() and isolation is None:
+        raise RuntimeError("Numbered shard inference requires OS isolation")
     problem = instance["problem_statement"]
     repo_abs = str(repo_dir.resolve())
     test_cmd = instance.get("test_cmd", "")
@@ -244,13 +304,18 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
     if model and model != "profile":
         cmd.extend(["-m", model])
 
-    observe = os.environ.get("BENCHMARK_PILOT") == "1" or os.environ.get("SHARD_ID") in {"1", "2", "3", "4", "5"}
+    observe = os.environ.get("BENCHMARK_PILOT") == "1" or isolation is not None
     env = {**os.environ, "TARANG_ENV": os.environ.get("TARANG_ENV", "local")}
-    receipt_dir = tempfile.TemporaryDirectory(prefix="benchmark-retrieval-") if observe else None
-    if receipt_dir:
-        receipt_path = Path(receipt_dir.name) / "metadata.json"
+    receipt_dir = tempfile.TemporaryDirectory(prefix="benchmark-retrieval-") if observe and not isolation else None
+    if observe:
+        receipt_path = (Path(isolation[1]["TMPDIR"]).parent / "receipt" if isolation
+                        else Path(receipt_dir.name)) / "metadata.json"
+        if isolation:
+            env = isolation[1].copy()
         env["BENCHMARK_RETRIEVAL_RECEIPT"] = str(receipt_path)
         cmd[1:1] = ["--import", RETRIEVAL_OBSERVER.as_uri()]
+        if isolation:
+            cmd = isolation[0] + cmd
 
     start = time.time()
 
@@ -262,6 +327,7 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
             cwd=str(repo_dir),
             timeout=timeout,
             env=env,
+            **(isolation[2] if isolation else {}),
         )
         duration = time.time() - start
 
@@ -289,7 +355,7 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
             print(f"  [DEBUG] Saved to {debug_dir / instance_id}_*.txt", file=sys.stderr)
 
         evidence = extract_telemetry(result.stdout, result.returncode)
-        if receipt_dir:
+        if observe:
             evidence["retrieval_observer"] = read_retrieval_receipts(receipt_path, evidence)
         return {
             "success": evidence["terminal_state"] == "complete",
@@ -306,7 +372,7 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
         }
     except subprocess.TimeoutExpired as exc:
         evidence = extract_telemetry(exc.stdout, timed_out=True)
-        if receipt_dir:
+        if observe:
             evidence["retrieval_observer"] = read_retrieval_receipts(receipt_path, evidence)
         return {
             "telemetry": evidence,
@@ -348,6 +414,20 @@ def collect_patch(repo_dir: Path, baseline: str) -> str:
         _git(repo_dir, "add", "-A", env=env)
         return _git(repo_dir, "diff", "--cached", "--binary", "--no-ext-diff",
                     baseline, "--", env=env).stdout.decode("utf-8")
+
+
+def collect_shard_patch(repo_dir, baseline, isolation):
+    # The agent can change Git config, attributes, or the index. Never run Git
+    # against that working tree as the privileged publisher after inference.
+    prefix, env, identity = isolation
+    script = ("import pathlib, runpy, sys; "
+              "collect = runpy.run_path(sys.argv[1])['collect_patch']; "
+              "sys.stdout.buffer.write(collect(pathlib.Path(sys.argv[2]), sys.argv[3]).encode('utf-8'))")
+    return subprocess.run(
+        prefix + [sys.executable, "-I", "-c", script, str(Path(__file__).resolve()), str(repo_dir), baseline],
+        env={key: value for key, value in env.items() if key != "B0_TOKEN"},
+        cwd=repo_dir, capture_output=True, check=True, timeout=300, **identity,
+    ).stdout.decode("utf-8")
 
 
 def run_tests(repo_dir: Path, instance: dict) -> dict:
@@ -435,14 +515,20 @@ def run_instance(instance: dict, model: str, timeout: int = 600, debug: bool = F
     }
 
     repo_dir = None
+    runtime_dir = None
     dispatched = False
     try:
         repo_dir = setup_repo(instance)
         baseline = _git(repo_dir, "rev-parse", "HEAD").stdout.decode().strip()
         if baseline != instance["base_commit"].lower():
             raise RuntimeError("Inference checkout does not match base")
+        isolation = None
+        if numbered_shard():
+            runtime_dir = tempfile.TemporaryDirectory(prefix="runtime-", dir=WORKDIR)
+            isolation = prepare_shard_identity(repo_dir, Path(runtime_dir.name))
         dispatched = True
-        kepler_result = run_kepler(repo_dir, inference_row(instance), model, timeout, debug=debug)
+        options = {"isolation": isolation} if isolation else {}
+        kepler_result = run_kepler(repo_dir, inference_row(instance), model, timeout, debug=debug, **options)
         result["kepler"] = {k: kepler_result.get(k, default) for k, default in {
             "success": False, "duration_s": 0, "cost_usd": 0, "tools": 0,
             "tool_breakdown": {}, "sub_agents": [], "stagnation_triggers": 0, "usage": {},
@@ -452,7 +538,8 @@ def run_instance(instance: dict, model: str, timeout: int = 600, debug: bool = F
             result.update(status="bahulam_failed", error=kepler_result.get("stderr", "")[:200],
                           retryable=False)
             return result
-        model_patch = collect_patch(repo_dir, baseline)
+        model_patch = (collect_shard_patch(repo_dir, baseline, isolation) if isolation
+                       else collect_patch(repo_dir, baseline))
         result.update(model_patch=model_patch, patch_lines=len(model_patch.splitlines()),
                       status="patched" if model_patch.strip() else "no_changes", retryable=False)
         return result
@@ -463,6 +550,8 @@ def run_instance(instance: dict, model: str, timeout: int = 600, debug: bool = F
     finally:
         if repo_dir:
             shutil.rmtree(repo_dir, ignore_errors=True)
+        if runtime_dir:
+            runtime_dir.cleanup()
 
 
 def normalize_result(result: dict) -> dict:

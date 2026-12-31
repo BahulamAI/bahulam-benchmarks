@@ -39,6 +39,17 @@ if [[ "${SHARD_ID:-}" =~ ^[1-5]$ && "${SALVAGE_MODE:-0}" != 1 ]]; then
   [[ "${BAHULAM_SEARCH_ENGINE:-}" == "v2" ]] || exit 2
   [[ "$(jq -r .version /opt/bahulam-cli/package.json)" == "0.2.13" ]] || exit 2
   OUT="${OUTPUT_DIR:-/data/screen-${BENCHMARK_RUN_ID}-shard-${SHARD_ID}}"
+  [[ "$OUT" == "/data/screen-${BENCHMARK_RUN_ID}-shard-${SHARD_ID}" ]] || exit 2
+  [[ "$(id -u)" == 0 && -d /data && ! -L /data && "$(stat -c %u /data)" == 0 ]] || {
+    echo "Shard requires a root-owned /data volume" >&2
+    exit 2
+  }
+  # Restrict traversal of the mount root only, not the historical files below it.
+  chmod 0700 /data
+  mkdir -- "$OUT" || {
+    echo "Shard output already exists or cannot be created; refusing to overwrite" >&2
+    exit 2
+  }
 fi
 
 
