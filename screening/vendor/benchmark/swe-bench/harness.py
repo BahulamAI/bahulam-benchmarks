@@ -24,6 +24,7 @@ import hashlib
 import tempfile
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -99,6 +100,7 @@ def setup_repo(instance: dict) -> Path:
 
 
 KEPLER_MAIN = Path(__file__).parent.parent.parent / "src" / "terminal" / "main.mjs"
+RETRIEVAL_OBSERVER = Path(__file__).with_name("retrieval-observer.mjs").resolve()
 
 
 def extract_telemetry(stdout, returncode=None, timed_out=False):
@@ -175,6 +177,47 @@ def extract_telemetry(stdout, returncode=None, timed_out=False):
     }
 
 
+def read_retrieval_receipts(path: Path, telemetry: dict) -> dict:
+    """Allowlist the child observer's output; never persist raw receipt text."""
+    records = []
+    status = "observation_incomplete"
+    try:
+        if path.is_file() and path.stat().st_size <= 256 * 1024:
+            rows = json.loads(path.read_text(encoding="utf-8"))
+            for row in rows:
+                if "call" not in row:
+                    if row["status"] in ("v2_observed", "not_invoked", "retrieval_unverified"):
+                        status = row["status"]
+                    continue
+                call = row["call"]
+                snapshot = row["snapshot"]
+                tokens = row["evidenceTokens"]
+                if (type(call) is not int or call != len(records) + 1
+                        or row["tool"] not in ("search_code", "search_project_context")
+                        or row["engine"] not in (None, "v1", "v2")
+                        or row["route"] not in (None, "code", "text")
+                        or (snapshot is not None and not re.fullmatch(r"[a-f0-9]{40}|[a-f0-9]{64}", snapshot))
+                        or row["status"] not in ("complete", "delivered", "partial", "empty", "budget_limited",
+                                                 "unverified", "receipt_missing", "explicit_v1", "process_v1")
+                        or (tokens is not None and (type(tokens) is not int or not 0 <= tokens <= 4096))):
+                    raise ValueError("Invalid observer row")
+                records.append({key: row[key] for key in
+                                ("call", "tool", "engine", "route", "snapshot", "status", "evidenceTokens")})
+    except (OSError, ValueError, KeyError, TypeError):
+        records = []
+        status = "observation_incomplete"
+
+    calls = telemetry["retrieval"]
+    if (any(call["engine_argument"] == "v1" for call in calls)
+            or any(row["engine"] == "v1" for row in records)):
+        status = "v1_override_or_default"
+    elif (telemetry["terminal_state"] != "complete" or telemetry["uncorrelated_retrieval_events"]
+          or len(calls) != len(records) or any(not call["call_observed"] or not call["result_observed"]
+                                               or call["success"] is not True for call in calls)):
+        status = "observation_incomplete"
+    return {"status": status, "records": records}
+
+
 def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, debug: bool = False) -> dict:
     """Run Kepler in headless mode on the instance."""
     problem = instance["problem_statement"]
@@ -201,6 +244,14 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
     if model and model != "profile":
         cmd.extend(["-m", model])
 
+    observe = os.environ.get("BENCHMARK_PILOT") == "1" or os.environ.get("SHARD_ID") in {"1", "2", "3", "4", "5"}
+    env = {**os.environ, "TARANG_ENV": os.environ.get("TARANG_ENV", "local")}
+    receipt_dir = tempfile.TemporaryDirectory(prefix="benchmark-retrieval-") if observe else None
+    if receipt_dir:
+        receipt_path = Path(receipt_dir.name) / "metadata.json"
+        env["BENCHMARK_RETRIEVAL_RECEIPT"] = str(receipt_path)
+        cmd[1:1] = ["--import", RETRIEVAL_OBSERVER.as_uri()]
+
     start = time.time()
 
     try:
@@ -210,7 +261,7 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
             text=True,
             cwd=str(repo_dir),
             timeout=timeout,
-            env={**os.environ, "TARANG_ENV": os.environ.get("TARANG_ENV", "local")},
+            env=env,
         )
         duration = time.time() - start
 
@@ -229,7 +280,7 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
         complete_event = next((e for e in events if e.get("type") == "complete"), {})
 
         # Save debug output
-        if debug:
+        if debug and not observe:
             debug_dir = RESULTS_DIR / "debug"
             debug_dir.mkdir(parents=True, exist_ok=True)
             instance_id = instance["instance_id"].replace("/", "__")
@@ -238,6 +289,8 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
             print(f"  [DEBUG] Saved to {debug_dir / instance_id}_*.txt", file=sys.stderr)
 
         evidence = extract_telemetry(result.stdout, result.returncode)
+        if receipt_dir:
+            evidence["retrieval_observer"] = read_retrieval_receipts(receipt_path, evidence)
         return {
             "success": evidence["terminal_state"] == "complete",
             "telemetry": evidence,
@@ -252,8 +305,11 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
             "stderr": result.stderr[-500:] if result.stderr else "",
         }
     except subprocess.TimeoutExpired as exc:
+        evidence = extract_telemetry(exc.stdout, timed_out=True)
+        if receipt_dir:
+            evidence["retrieval_observer"] = read_retrieval_receipts(receipt_path, evidence)
         return {
-            "telemetry": extract_telemetry(exc.stdout, timed_out=True),
+            "telemetry": evidence,
             "success": False,
             "duration_s": timeout,
             "cost_usd": 0,
@@ -271,6 +327,9 @@ def run_kepler(repo_dir: Path, instance: dict, model: str, timeout: int = 600, d
             "events": [],
             "stderr": str(e),
         }
+    finally:
+        if receipt_dir:
+            receipt_dir.cleanup()
 
 
 def collect_patch(repo_dir: Path, baseline: str) -> str:
@@ -458,6 +517,7 @@ def provenance(args, instances):
         "provider": os.environ.get("BENCHMARK_PROVIDER", ""),
         "cli_version": cli_version,
         "harness_sha256": hashlib.sha256(Path(__file__).read_bytes()).hexdigest(),
+        "retrieval_observer_sha256": hashlib.sha256(RETRIEVAL_OBSERVER.read_bytes()).hexdigest(),
         "manifest_sha256": hashlib.sha256(json.dumps(sorted(dataset_identity)).encode()).hexdigest(),
         "timeout_s": args.timeout,
         "search_engine": os.environ.get("BAHULAM_SEARCH_ENGINE", "v2"),
