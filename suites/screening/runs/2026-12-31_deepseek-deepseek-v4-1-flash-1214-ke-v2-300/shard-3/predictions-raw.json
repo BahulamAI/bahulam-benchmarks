@@ -1,0 +1,2909 @@
+{
+  "benchmark": "swe-bench-lite",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "timestamp": "2026-12-31T15:12:24.292847",
+  "provenance": {
+    "run_id": "2026-12-31_deepseek-deepseek-v4-1-flash-1214-ke-v2-300",
+    "shard_id": "3",
+    "dataset": "lite",
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "gateway-auto",
+    "cli_version": "0.2.13",
+    "harness_sha256": "0f1271611021dc1bc2d1f60e2c1e888162f978baefa08783f73159582c1b14e0",
+    "retrieval_observer_sha256": "710c614a7bc0c17829ec2b16e70a1868659a5d634f5b3f285ad8954916e33808",
+    "manifest_sha256": "33bc07d00335599bfd3bc7d2fb1287c78600d48983095ffba93f533d818dd28a",
+    "timeout_s": 1200,
+    "search_engine": "v2",
+    "test_policy": "held-out-tests-v1"
+  },
+  "total": 60,
+  "passed": 0,
+  "failed": 0,
+  "errors": 60,
+  "pass_rate": 0.0,
+  "total_cost_usd": 0,
+  "avg_cost_usd": 0.0,
+  "prior_attempts": [],
+  "results": [
+    {
+      "instance_id": "astropy__astropy-14365",
+      "repo": "astropy/astropy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:09:45.990477",
+      "kepler": {
+        "success": false,
+        "duration_s": 45.0,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 44.6s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "astropy__astropy-7746",
+      "repo": "astropy/astropy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:09:45.990829",
+      "kepler": {
+        "success": false,
+        "duration_s": 44.6,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 44.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-11179",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:09:45.991123",
+      "kepler": {
+        "success": false,
+        "duration_s": 44.7,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 44.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-11283",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:09:45.991735",
+      "kepler": {
+        "success": false,
+        "duration_s": 44.8,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 44.5s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-11848",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:09:45.994186",
+      "kepler": {
+        "success": false,
+        "duration_s": 44.0,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 43.7s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-11964",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:09:45.998688",
+      "kepler": {
+        "success": false,
+        "duration_s": 44.3,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 43.9s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-12286",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:32.563888",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-12700",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:32.924200",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-12856",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:33.133603",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-13220",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:33.392132",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-13321",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:33.767342",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-13401",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:33.918956",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-13768",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:45.885487",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-13964",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:46.284391",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-14155",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:46.517366",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-14730",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:46.636245",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-14752",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:47.007002",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-15252",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:47.114647",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.6,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-15320",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:59.009671",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-15738",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:59.478207",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-15902",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:10:59.701049",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-16139",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:00.022345",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-16400",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:00.099987",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "django__django-16910",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:00.113238",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-22835",
+      "repo": "matplotlib/matplotlib",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:11.655780",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-23964",
+      "repo": "matplotlib/matplotlib",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:11.705026",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-23987",
+      "repo": "matplotlib/matplotlib",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:11.880150",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-25442",
+      "repo": "matplotlib/matplotlib",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:12.463248",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "mwaskom__seaborn-2848",
+      "repo": "mwaskom/seaborn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:12.611185",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "mwaskom__seaborn-3010",
+      "repo": "mwaskom/seaborn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:12.634818",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "mwaskom__seaborn-3407",
+      "repo": "mwaskom/seaborn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:23.365865",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "pydata__xarray-4248",
+      "repo": "pydata/xarray",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:23.404946",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "pydata__xarray-4493",
+      "repo": "pydata/xarray",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:24.578843",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "pylint-dev__pylint-7114",
+      "repo": "pylint-dev/pylint",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:24.604883",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "pytest-dev__pytest-5495",
+      "repo": "pytest-dev/pytest",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:24.739899",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "pytest-dev__pytest-7432",
+      "repo": "pytest-dev/pytest",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:25.373643",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-10297",
+      "repo": "scikit-learn/scikit-learn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:34.118763",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-10949",
+      "repo": "scikit-learn/scikit-learn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:34.218193",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-13497",
+      "repo": "scikit-learn/scikit-learn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:35.451427",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-14092",
+      "repo": "scikit-learn/scikit-learn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:35.595244",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-25500",
+      "repo": "scikit-learn/scikit-learn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:35.661075",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-25747",
+      "repo": "scikit-learn/scikit-learn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:36.220788",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-7975",
+      "repo": "sphinx-doc/sphinx",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:45.546594",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-8506",
+      "repo": "sphinx-doc/sphinx",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:45.631743",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-8627",
+      "repo": "sphinx-doc/sphinx",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:46.864275",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-12454",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:47.097252",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.3s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-13177",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:47.453481",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-13647",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:47.910556",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-13915",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:56.667861",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-15011",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:56.737217",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-15609",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:57.982239",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-16988",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:58.860326",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-17655",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:59.161655",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-18532",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:11:59.860220",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-19487",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:12:08.646639",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-20049",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:12:08.759500",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.5,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-20639",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:12:10.070979",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-21612",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:12:10.999764",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-22840",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:12:11.556786",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-24213",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T15:12:12.112832",
+      "kepler": {
+        "success": false,
+        "duration_s": 10.4,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "error_event",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 1,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 0,
+          "turns": null,
+          "cli_reported_cost_usd": 0,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "[headless] Local mode via Bahulam Gateway: deepseek/deepseek-v4.1-flash-1214\n[headless] Done: 0 tools (0 primary, 0 sub-agent), 10.2s, $0.000\n",
+      "retryable": false
+    }
+  ]
+}
