@@ -1,0 +1,161 @@
+{
+  "schema_version": 2,
+  "run_id": "v2-pilot10-20261231",
+  "run_started_at": "2026-12-31T09:11:22.071593Z",
+  "run_finished_at": "2026-12-31T10:01:56.511556Z",
+  "wall_clock_seconds": 3034.4,
+  "stage": "railway-inference-complete",
+  "gates_verdict": "PENDING-VM",
+  "gates_pending_vm": [
+    "resolve_rate",
+    "resolve_per_patch",
+    "dashboard_cost_usd",
+    "cost_delta_pct"
+  ],
+  "model": {
+    "slug": "deepseek/deepseek-v4.1-flash-1214"
+  },
+  "harness": {
+    "cli_version": "0.2.13",
+    "cli_package": "@bahulam/code@0.2.13",
+    "harness_git_sha": "vendored-unpinned",
+    "gateway_url": "https://gateway.bahulam.ai/v1",
+    "dataset": "swe-bench-lite",
+    "instance_file": "screening-v2-pilot10.txt",
+    "instance_count": 10,
+    "parallel": 2,
+    "timeout_s": 1200
+  },
+  "environment": {
+    "hostname": "7dc018a45528",
+    "railway_deployment_id": "c1401ddd-6477-48f9-9ca6-821925edf5cc",
+    "railway_service_id": "3aaa7370-3a14-42fa-9683-6e41630a538a",
+    "railway_project_id": "5752685d-0c17-4c9f-9a3c-887b58f1be68",
+    "railway_region": null,
+    "python": "3.11.18"
+  },
+  "preflight": {
+    "http": 200,
+    "passed": true,
+    "reason": null,
+    "sample_response": {
+      "finish_reason": "tool_calls",
+      "has_tool_calls": true,
+      "provider": "Perplexity"
+    }
+  },
+  "pricing_snapshot_path": "pricing.json",
+  "totals": {
+    "input_tokens": 16025614,
+    "output_tokens": 338741,
+    "cache_read_tokens": null,
+    "cache_write_tokens": null,
+    "reasoning_tokens": null,
+    "tools_invoked": 531,
+    "sub_agent_invocations": 0,
+    "harness_cost_usd": 0.2358,
+    "stagnation_triggers": 0
+  },
+  "distributions": {
+    "cost_usd": {
+      "n": 10,
+      "mean": 0.0236,
+      "median": 0.0169,
+      "p95": 0.074,
+      "min": 0,
+      "max": 0.074,
+      "sum": 0.2358
+    },
+    "duration_s": {
+      "n": 10,
+      "mean": 496.22,
+      "median": 424.05,
+      "p95": 1200,
+      "min": 158.8,
+      "max": 1200,
+      "sum": 4962.2
+    },
+    "input_tokens": {
+      "n": 10,
+      "mean": 1602561.4,
+      "median": 1097166.0,
+      "p95": 5367807,
+      "min": 0,
+      "max": 5367807,
+      "sum": 16025614
+    },
+    "output_tokens": {
+      "n": 10,
+      "mean": 33874.1,
+      "median": 21972.5,
+      "p95": 106654,
+      "min": 0,
+      "max": 106654,
+      "sum": 338741
+    },
+    "tools_per_instance": {
+      "n": 10,
+      "mean": 53.1,
+      "median": 55.5,
+      "p95": 106.0,
+      "min": 0.0,
+      "max": 106.0,
+      "sum": 531.0
+    }
+  },
+  "cache": {
+    "cache_read_tokens": null,
+    "cache_write_tokens": null,
+    "cache_hit_ratio_input": null
+  },
+  "tool_breakdown": {
+    "read_file": 25,
+    "search_code": 14,
+    "shell": 454,
+    "edit_file": 25,
+    "write_file": 9,
+    "get_project_overview": 2,
+    "list_files": 2
+  },
+  "outcome_counts": {
+    "patched": 9,
+    "bahulam_failed": 1
+  },
+  "metrics": {
+    "instances_submitted": 10,
+    "patched": 9,
+    "patch_rate": 0.9,
+    "tool_call_emission_rate": null,
+    "zero_tool_timeout_count": 1,
+    "avg_duration_s": 496.2,
+    "avg_input_tokens": 1602561,
+    "avg_output_tokens": 33874,
+    "cache_hit_pct": null,
+    "reasoning_token_ratio": null,
+    "harness_cost_usd": 0.2358,
+    "harness_cost_per_patched_usd": 0.0262,
+    "total_tools_invoked": 531
+  },
+  "telemetry_audit": {
+    "complete_instances": 9,
+    "terminal_states": {
+      "complete": 9,
+      "timeout": 1
+    },
+    "tool_count_observed": 9,
+    "input_token_fields_observed": 9,
+    "output_token_fields_observed": 9,
+    "retrieval_calls_observed": 15,
+    "unknown_metrics": [
+      "actual_provider",
+      "actual_engine",
+      "index_duration_ms",
+      "retrieved_context_tokens",
+      "cache_hit_pct",
+      "reasoning_token_ratio",
+      "settled_cost_usd"
+    ],
+    "cache_warning": "Local headless output conflates missing cache counters with zero.",
+    "cost_warning": "CLI estimate only; reconcile against settled provider records."
+  }
+}

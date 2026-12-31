@@ -1,0 +1,878 @@
+{
+  "benchmark": "swe-bench-lite",
+  "model": "deepseek/deepseek-v4.1-flash-1214",
+  "timestamp": "2026-12-31T10:01:56.197567",
+  "provenance": {
+    "run_id": "v2-pilot10-20261231",
+    "shard_id": "",
+    "dataset": "lite",
+    "model": "deepseek/deepseek-v4.1-flash-1214",
+    "provider": "gateway-auto",
+    "cli_version": "0.2.13",
+    "harness_sha256": "01a3432e2e09466226a4517e7a94f7a3aad0bca0e6bcb93db1530f795499273e",
+    "retrieval_observer_sha256": "710c614a7bc0c17829ec2b16e70a1868659a5d634f5b3f285ad8954916e33808",
+    "manifest_sha256": "eee596e071cd763b0f2c90fd1c07cc7f0542ae80ec2c25297b3980b0adcbe0ce",
+    "timeout_s": 1200,
+    "search_engine": "v2",
+    "test_policy": "held-out-tests-v1"
+  },
+  "total": 10,
+  "passed": 9,
+  "failed": 0,
+  "errors": 1,
+  "pass_rate": 90.0,
+  "total_cost_usd": 0.235776,
+  "avg_cost_usd": 0.023578,
+  "prior_attempts": [],
+  "results": [
+    {
+      "instance_id": "django__django-12915",
+      "repo": "django/django",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:11:30.052212",
+      "kepler": {
+        "success": true,
+        "duration_s": 158.8,
+        "cost_usd": 0.005379075600000002,
+        "tools": 30,
+        "tool_breakdown": {
+          "read_file": 6,
+          "search_code": 1,
+          "shell": 20,
+          "edit_file": 2,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 330044,
+          "output_tokens": 8164,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 30,
+          "turns": 28,
+          "cli_reported_cost_usd": 0.005379075600000002,
+          "usage": {
+            "input_tokens": 330044,
+            "output_tokens": 8164,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 0,
+              "success": false
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": [
+              {
+                "call": 1,
+                "tool": "search_code",
+                "engine": null,
+                "route": null,
+                "snapshot": null,
+                "status": "unverified",
+                "evidenceTokens": null
+              }
+            ]
+          }
+        }
+      },
+      "model_patch": "diff --git a/.bahulam/tasks/active.md b/.bahulam/tasks/active.md\nnew file mode 100644\nindex 0000000..8d95028\n--- /dev/null\n+++ b/.bahulam/tasks/active.md\n@@ -0,0 +1,5 @@\n+# Active\n+\n+## Done\n+- Added `get_response_async()` to `StaticFilesHandlerMixin` in `django/contrib/staticfiles/handlers.py` (wraps `serve()`/`response_for_exception()` with `sync_to_async(..., thread_sensitive=True)`) so `ASGIStaticFilesHandler` works.\n+- Verified with a manual ASGI scope test (200 for existing file, 404 for missing) and `staticfiles_tests` (150 tests, OK).\ndiff --git a/django/contrib/staticfiles/handlers.py b/django/contrib/staticfiles/handlers.py\nindex 711d886..c40aa38 100644\n--- a/django/contrib/staticfiles/handlers.py\n+++ b/django/contrib/staticfiles/handlers.py\n@@ -1,6 +1,8 @@\n from urllib.parse import urlparse\n from urllib.request import url2pathname\n \n+from asgiref.sync import sync_to_async\n+\n from django.conf import settings\n from django.contrib.staticfiles import utils\n from django.contrib.staticfiles.views import serve\n@@ -52,6 +54,14 @@ class StaticFilesHandlerMixin:\n         except Http404 as e:\n             return response_for_exception(request, e)\n \n+    async def get_response_async(self, request):\n+        try:\n+            return await sync_to_async(self.serve, thread_sensitive=True)(request)\n+        except Http404 as e:\n+            return await sync_to_async(response_for_exception, thread_sensitive=True)(\n+                request, e\n+            )\n+\n \n class StaticFilesHandler(StaticFilesHandlerMixin, WSGIHandler):\n     \"\"\"\n",
+      "patch_lines": 39,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "matplotlib__matplotlib-23563",
+      "repo": "matplotlib/matplotlib",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:11:30.060078",
+      "kepler": {
+        "success": true,
+        "duration_s": 374.1,
+        "cost_usd": 0.0155152242,
+        "tools": 58,
+        "tool_breakdown": {
+          "shell": 54,
+          "search_code": 1,
+          "edit_file": 2,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1171253,
+          "output_tokens": 22730,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 58,
+          "turns": 56,
+          "cli_reported_cost_usd": 0.0155152242,
+          "usage": {
+            "input_tokens": 1171253,
+            "output_tokens": 22730,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 9668,
+              "success": true
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "v2_observed",
+            "records": [
+              {
+                "call": 1,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "e7d8296f76ecfa8771ea1f6aaf46d167db30b4b0",
+                "status": "partial",
+                "evidenceTokens": 1838
+              }
+            ]
+          }
+        }
+      },
+      "model_patch": "diff --git a/.bahulam/tasks/active.md b/.bahulam/tasks/active.md\nnew file mode 100644\nindex 0000000..cc20b37\n--- /dev/null\n+++ b/.bahulam/tasks/active.md\n@@ -0,0 +1,8 @@\n+# Active\n+\n+- Issue GH#23459: `Line3D.set_3d_properties` failed for Nx1 array input of `zs`\n+  (leading to `AttributeError: 'Line3D' object has no attribute '_verts3d'`).\n+- Fix: convert `zs` with `cbook._to_unmasked_float_array(zs).ravel()` before\n+  `np.broadcast_to` in `lib/mpl_toolkits/mplot3d/art3d.py`.\n+- Added regression test `test_draw_single_lines_from_Nx1` in\n+  `lib/mpl_toolkits/tests/test_mplot3d.py`.\ndiff --git a/lib/mpl_toolkits/mplot3d/art3d.py b/lib/mpl_toolkits/mplot3d/art3d.py\nindex 8fe6e7a..3fca986 100644\n--- a/lib/mpl_toolkits/mplot3d/art3d.py\n+++ b/lib/mpl_toolkits/mplot3d/art3d.py\n@@ -171,6 +171,7 @@ class Line3D(lines.Line2D):\n     def set_3d_properties(self, zs=0, zdir='z'):\n         xs = self.get_xdata()\n         ys = self.get_ydata()\n+        zs = cbook._to_unmasked_float_array(zs).ravel()\n         zs = np.broadcast_to(zs, len(xs))\n         self._verts3d = juggle_axes(xs, ys, zs, zdir)\n         self.stale = True\ndiff --git a/lib/mpl_toolkits/tests/test_mplot3d.py b/lib/mpl_toolkits/tests/test_mplot3d.py\nindex ea5a000..8bcc5d8 100644\n--- a/lib/mpl_toolkits/tests/test_mplot3d.py\n+++ b/lib/mpl_toolkits/tests/test_mplot3d.py\n@@ -1786,6 +1786,13 @@ def test_text_3d(fig_test, fig_ref):\n     assert t3d.get_position_3d() == (0.5, 0.5, 1)\n \n \n+def test_draw_single_lines_from_Nx1():\n+    # Smoke test for GH#23459\n+    fig = plt.figure()\n+    ax = fig.add_subplot(projection='3d')\n+    ax.plot([[0], [1]], [[0], [1]], [[0], [1]])\n+\n+\n @check_figures_equal(extensions=[\"png\"])\n def test_pathpatch_3d(fig_test, fig_ref):\n     ax = fig_ref.add_subplot(projection=\"3d\")\n",
+      "patch_lines": 44,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "mwaskom__seaborn-3407",
+      "repo": "mwaskom/seaborn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:14:12.435070",
+      "kepler": {
+        "success": true,
+        "duration_s": 475.4,
+        "cost_usd": 0.012239047800000001,
+        "tools": 55,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 50,
+          "edit_file": 2,
+          "write_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1023079,
+          "output_tokens": 15031,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 55,
+          "turns": 44,
+          "cli_reported_cost_usd": 0.012239047800000001,
+          "usage": {
+            "input_tokens": 1023079,
+            "output_tokens": 15031,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 3267,
+              "success": true
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "v2_observed",
+            "records": [
+              {
+                "call": 1,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "2a6ada65bf8e7c3f1ccf06b56cc7429a1265649f",
+                "status": "partial",
+                "evidenceTokens": 2195
+              }
+            ]
+          }
+        }
+      },
+      "model_patch": "diff --git a/.bahulam/tasks/active.md b/.bahulam/tasks/active.md\nnew file mode 100644\nindex 0000000..cb3fbdd\n--- /dev/null\n+++ b/.bahulam/tasks/active.md\n@@ -0,0 +1,3 @@\n+# Active tasks\n+\n+- (none) \u2014 pairplot MultiIndex fix completed; see done.md.\ndiff --git a/.bahulam/tasks/done.md b/.bahulam/tasks/done.md\nnew file mode 100644\nindex 0000000..806c098\n--- /dev/null\n+++ b/.bahulam/tasks/done.md\n@@ -0,0 +1,9 @@\n+# Done\n+\n+- Fixed `pairplot` KeyError with MultiIndex column DataFrames.\n+  `PairGrid.map_diag` stored `diag_vars`/`diag_axes` via `np.array(..., np.object_)`,\n+  which converts a list of tuple column labels into a 2D array, so each `var`\n+  became a tuple element instead of the full label (e.g. `'1'` instead of `('A', '1')`).\n+  Now stored as plain Python lists (seaborn/axisgrid.py).\n+- Added regression test `TestPairGrid.test_pairplot_column_multiindex`.\n+- Verified with `tests/test_axisgrid.py` (121 passed) under pandas 1.5.3/matplotlib 3.7.5.\ndiff --git a/seaborn/axisgrid.py b/seaborn/axisgrid.py\nindex 7534909..5eaa799 100644\n--- a/seaborn/axisgrid.py\n+++ b/seaborn/axisgrid.py\n@@ -1472,8 +1472,8 @@ class PairGrid(Grid):\n                 for ax in diag_axes[1:]:\n                     share_axis(diag_axes[0], ax, \"y\")\n \n-            self.diag_vars = np.array(diag_vars, np.object_)\n-            self.diag_axes = np.array(diag_axes, np.object_)\n+            self.diag_vars = diag_vars\n+            self.diag_axes = diag_axes\n \n         if \"hue\" not in signature(func).parameters:\n             return self._map_diag_iter_hue(func, **kwargs)\ndiff --git a/tests/test_axisgrid.py b/tests/test_axisgrid.py\nindex ce8b0ea..c7e1161 100644\n--- a/tests/test_axisgrid.py\n+++ b/tests/test_axisgrid.py\n@@ -1422,6 +1422,13 @@ class TestPairGrid:\n         with pytest.warns(UserWarning):\n             g = ag.pairplot(self.df, hue=\"a\", vars=vars, markers=markers[:-2])\n \n+    def test_pairplot_column_multiindex(self):\n+\n+        cols = pd.MultiIndex.from_arrays([[\"x\", \"y\"], [1, 2]])\n+        df = self.df[[\"x\", \"y\"]].set_axis(cols, axis=1)\n+        g = ag.pairplot(df)\n+        assert g.diag_vars == list(cols)\n+\n     def test_corner_despine(self):\n \n         g = ag.PairGrid(self.df, corner=True, despine=False)\n",
+      "patch_lines": 57,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "psf__requests-2674",
+      "repo": "psf/requests",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:17:47.025196",
+      "kepler": {
+        "success": true,
+        "duration_s": 377.5,
+        "cost_usd": 0.018315129,
+        "tools": 56,
+        "tool_breakdown": {
+          "shell": 46,
+          "search_code": 1,
+          "read_file": 5,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1397909,
+          "output_tokens": 21215,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 56,
+          "turns": 46,
+          "cli_reported_cost_usd": 0.018315129,
+          "usage": {
+            "input_tokens": 1397909,
+            "output_tokens": 21215,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 1646,
+              "success": true
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "v2_observed",
+            "records": [
+              {
+                "call": 1,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "562bb33d12966b991b145fba7378865b2396cf32",
+                "status": "partial",
+                "evidenceTokens": 2327
+              }
+            ]
+          }
+        }
+      },
+      "model_patch": "diff --git a/.bahulam/tasks/active.md b/.bahulam/tasks/active.md\nnew file mode 100644\nindex 0000000..9d0cfd4\n--- /dev/null\n+++ b/.bahulam/tasks/active.md\n@@ -0,0 +1,6 @@\n+# Active\n+\n+- Issue #1572: urllib3 exceptions passing through the requests API.\n+  - Wrapped `urllib3.exceptions.ClosedPoolError` in `HTTPAdapter.send` as\n+    `requests.exceptions.ConnectionError`.\n+  - Added regression test `test_urllib3_pool_connection_closed`.\ndiff --git a/requests/adapters.py b/requests/adapters.py\nindex 841cbbf..cf46860 100644\n--- a/requests/adapters.py\n+++ b/requests/adapters.py\n@@ -19,6 +19,7 @@ from .compat import urlparse, basestring\n from .utils import (DEFAULT_CA_BUNDLE_PATH, get_encoding_from_headers,\n                     prepend_scheme_if_needed, get_auth_from_url, urldefragauth)\n from .structures import CaseInsensitiveDict\n+from .packages.urllib3.exceptions import ClosedPoolError\n from .packages.urllib3.exceptions import ConnectTimeoutError\n from .packages.urllib3.exceptions import HTTPError as _HTTPError\n from .packages.urllib3.exceptions import MaxRetryError\n@@ -421,6 +422,9 @@ class HTTPAdapter(BaseAdapter):\n \n             raise ConnectionError(e, request=request)\n \n+        except ClosedPoolError as e:\n+            raise ConnectionError(e, request=request)\n+\n         except _ProxyError as e:\n             raise ProxyError(e)\n \ndiff --git a/test_requests.py b/test_requests.py\nindex 5f4f472..84cb46f 100755\n--- a/test_requests.py\n+++ b/test_requests.py\n@@ -1655,6 +1655,17 @@ def test_urllib3_retries():\n     with pytest.raises(RetryError):\n         s.get(httpbin('status/500'))\n \n+\n+def test_urllib3_pool_connection_closed():\n+    s = requests.Session()\n+    s.mount('http://', HTTPAdapter(pool_connections=0, pool_maxsize=0))\n+\n+    try:\n+        s.get(httpbin('status/200'))\n+    except ConnectionError as e:\n+        assert u\"HTTPConnectionPool(host='httpbin.org', port=80): Pool is closed.\" in str(e)\n+\n+\n def test_vendor_aliases():\n     from requests.packages import urllib3\n     from requests.packages import chardet\n",
+      "patch_lines": 56,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "pydata__xarray-4493",
+      "repo": "pydata/xarray",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:22:08.349690",
+      "kepler": {
+        "success": true,
+        "duration_s": 470.6,
+        "cost_usd": 0.028290477600000002,
+        "tools": 60,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "shell": 49,
+          "search_code": 2,
+          "read_file": 2,
+          "edit_file": 4,
+          "write_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1492648,
+          "output_tokens": 49411,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 60,
+          "turns": 59,
+          "cli_reported_cost_usd": 0.028290477600000002,
+          "usage": {
+            "input_tokens": 1492648,
+            "output_tokens": 49411,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 1128,
+              "success": true
+            },
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 1596,
+              "success": true
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "v2_observed",
+            "records": [
+              {
+                "call": 1,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "592af964b66feb5d139a7a85933f3f7634074bc6",
+                "status": "partial",
+                "evidenceTokens": 2516
+              },
+              {
+                "call": 2,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "87a04e9a9c360d3b9d83f7db9780526a07972f62",
+                "status": "partial",
+                "evidenceTokens": 2526
+              }
+            ]
+          }
+        }
+      },
+      "model_patch": "diff --git a/.bahulam/tasks/active.md b/.bahulam/tasks/active.md\nnew file mode 100644\nindex 0000000..457397b\n--- /dev/null\n+++ b/.bahulam/tasks/active.md\n@@ -0,0 +1,3 @@\n+# Active\n+\n+No work in progress. See `done.md`.\ndiff --git a/.bahulam/tasks/done.md b/.bahulam/tasks/done.md\nnew file mode 100644\nindex 0000000..073b7bf\n--- /dev/null\n+++ b/.bahulam/tasks/done.md\n@@ -0,0 +1,15 @@\n+# Done\n+\n+- Fixed eager computation of lazy/dask-backed data when a `DataArray` is converted to a\n+  `Variable` inside `as_compatible_data` (affects `Dataset.update`,\n+  `Dataset(dict(a=((dims), da)))`, etc.).\n+  - `xarray/core/variable.py`: convert `DataArray` to its underlying `Variable` before\n+    the `Variable` branch, and return `Variable._data` instead of `Variable.data`.\n+  - `xarray/tests/test_dataset.py`: added `TestDataset.test_update_preserve_lazy_data`\n+    regression test (fails before fix, passes after).\n+  - `doc/whats-new.rst`: bug-fix note.\n+- Test verification note: the sandbox environment has NumPy 2.4 / pandas 3.1 which makes\n+  the old test suite fail at collection (`np.unicode_` etc.). With a small NumPy-compat\n+  shim, the failure set is identical before and after the change (157 failed / 925 passed\n+  in test_variable.py + test_dataset.py), and the new regression test passes only with the\n+  fix applied.\ndiff --git a/doc/whats-new.rst b/doc/whats-new.rst\nindex 471e91a..e621bd7 100644\n--- a/doc/whats-new.rst\n+++ b/doc/whats-new.rst\n@@ -96,6 +96,9 @@ Bug fixes\n   :py:meth:`Dataset.to_zarr` (:issue:`4783`, :pull:`4795`).\n   By `Julien Seguinot <https://github.com/juseg>`_.\n - Add :py:meth:`Dataset.drop_isel` and :py:meth:`DataArray.drop_isel` (:issue:`4658`, :pull:`4819`). By `Daniel Mesejo <https://github.com/mesejo>`_.\n+- Fix lazy (e.g. dask-backed or lazily indexed) data being computed eagerly when it\n+  is passed to :py:class:`Dataset` as ``(dims, DataArray)`` or used in\n+  :py:meth:`Dataset.update` (:issue:`4835`).\n \n Documentation\n ~~~~~~~~~~~~~\ndiff --git a/xarray/core/variable.py b/xarray/core/variable.py\nindex 64c1895..b226697 100644\n--- a/xarray/core/variable.py\n+++ b/xarray/core/variable.py\n@@ -201,8 +201,17 @@ def as_compatible_data(data, fastpath=False):\n         # can't use fastpath (yet) for scalars\n         return _maybe_wrap_data(data)\n \n+    from .dataarray import DataArray\n+\n+    if isinstance(data, DataArray):\n+        # extract the primary Variable from DataArrays, so that we don't\n+        # eagerly load dask-backed data via DataArray.values below\n+        data = data.variable\n+\n     if isinstance(data, Variable):\n-        return data.data\n+        # use the underlying data directly: ``Variable.data`` would\n+        # eagerly load lazily indexed (and dask-backed) data\n+        return data._data\n \n     if isinstance(data, NON_NUMPY_SUPPORTED_ARRAY_TYPES):\n         return _maybe_wrap_data(data)\ndiff --git a/xarray/tests/test_dataset.py b/xarray/tests/test_dataset.py\nindex db47faa..4dd6ba4 100644\n--- a/xarray/tests/test_dataset.py\n+++ b/xarray/tests/test_dataset.py\n@@ -3194,6 +3194,26 @@ class TestDataset:\n         actual.update(other)\n         assert_identical(expected, actual)\n \n+    def test_update_preserve_lazy_data(self):\n+        # regression test for GH4835: Dataset.update should not trigger\n+        # computation of lazily loaded data\n+        var = Variable(\n+            (\"x\", \"y\"),\n+            indexing.LazilyOuterIndexedArray(InaccessibleArray(np.zeros((3, 3)))),\n+        )\n+        ds = Dataset({\"foo\": DataArray(var)})\n+\n+        update_dict = {\"foo\": ((\"x\", \"y\"), ds.foo)}\n+        ds.update(update_dict)\n+        assert isinstance(ds.foo.variable._data, indexing.LazilyOuterIndexedArray)\n+\n+        # also check the Dataset constructor with an explicit dims tuple\n+        ds2 = Dataset({\"foo\": ((\"x\", \"y\"), ds.foo)})\n+        assert isinstance(ds2.foo.variable._data, indexing.LazilyOuterIndexedArray)\n+\n+        with pytest.raises(UnexpectedDataAccess):\n+            ds.foo.values\n+\n     def test_update_overwrite_coords(self):\n         data = Dataset({\"a\": (\"x\", [1, 2])}, {\"b\": 3})\n         data.update(Dataset(coords={\"b\": 4}))\n",
+      "patch_lines": 98,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "pylint-dev__pylint-7080",
+      "repo": "pylint-dev/pylint",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:24:04.824656",
+      "kepler": {
+        "success": true,
+        "duration_s": 734.7,
+        "cost_usd": 0.05105101260000001,
+        "tools": 106,
+        "tool_breakdown": {
+          "shell": 104,
+          "edit_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 3897999,
+          "output_tokens": 70665,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 106,
+          "turns": 93,
+          "cli_reported_cost_usd": 0.05105101260000001,
+          "usage": {
+            "input_tokens": 3897999,
+            "output_tokens": 70665,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "not_invoked",
+            "records": []
+          }
+        }
+      },
+      "model_patch": "diff --git a/.bahulam/tasks/active.md b/.bahulam/tasks/active.md\nnew file mode 100644\nindex 0000000..b7f3c27\n--- /dev/null\n+++ b/.bahulam/tasks/active.md\n@@ -0,0 +1,3 @@\n+# Active\n+\n+- Fixed: `--recursive=y` ignoring `ignore-paths` when paths are non-normalized (e.g. running from a directory with `.`). Normalize element in `_is_ignored_file` (pylint/lint/expand_modules.py) and added regression test `test_ignore_path_recursive_current_dir` in tests/test_self.py.\ndiff --git a/.bahulam/tasks/done.md b/.bahulam/tasks/done.md\nnew file mode 100644\nindex 0000000..ab5c0eb\n--- /dev/null\n+++ b/.bahulam/tasks/done.md\n@@ -0,0 +1,3 @@\n+# Done\n+\n+- Normalized paths in `_is_ignored_file` so anchored `ignore-paths` regexes match recursive discovery results (issue #6964).\ndiff --git a/pylint/lint/expand_modules.py b/pylint/lint/expand_modules.py\nindex 5cacc03..289e1af 100644\n--- a/pylint/lint/expand_modules.py\n+++ b/pylint/lint/expand_modules.py\n@@ -52,6 +52,7 @@ def _is_ignored_file(\n     ignore_list_re: list[Pattern[str]],\n     ignore_list_paths_re: list[Pattern[str]],\n ) -> bool:\n+    element = os.path.normpath(element)\n     basename = os.path.basename(element)\n     return (\n         basename in ignore_list\ndiff --git a/tests/test_self.py b/tests/test_self.py\nindex c18a04a..2dcf636 100644\n--- a/tests/test_self.py\n+++ b/tests/test_self.py\n@@ -1314,6 +1314,27 @@ class TestRunTC:\n             code=0,\n         )\n \n+    def test_ignore_path_recursive_current_dir(self) -> None:\n+        \"\"\"Tests that path is normalized before checked that is ignored. GitHub issue #6964\"\"\"\n+        with _test_sys_path():\n+            # pytest is including directory HERE/regrtest_data to sys.path which causes\n+            # astroid to believe that directory is a package.\n+            sys.path = [\n+                path\n+                for path in sys.path\n+                if not os.path.basename(path) == \"regrtest_data\"\n+            ]\n+            with _test_cwd():\n+                os.chdir(join(HERE, \"regrtest_data\", \"directory\"))\n+                self._runtest(\n+                    [\n+                        \".\",\n+                        \"--recursive=y\",\n+                        \"--ignore-paths=^ignored_subdirectory/.*\",\n+                    ],\n+                    code=0,\n+                )\n+\n     def test_recursive_current_dir(self):\n         with _test_sys_path():\n             # pytest is including directory HERE/regrtest_data to sys.path which causes\n",
+      "patch_lines": 62,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "pytest-dev__pytest-11148",
+      "repo": "pytest-dev/pytest",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:29:59.515761",
+      "kepler": {
+        "success": true,
+        "duration_s": 713.9,
+        "cost_usd": 0.07400614620000001,
+        "tools": 79,
+        "tool_breakdown": {
+          "shell": 65,
+          "list_files": 1,
+          "search_code": 2,
+          "read_file": 6,
+          "edit_file": 4,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 5367807,
+          "output_tokens": 106654,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 79,
+          "turns": 75,
+          "cli_reported_cost_usd": 0.07400614620000001,
+          "usage": {
+            "input_tokens": 5367807,
+            "output_tokens": 106654,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 3661,
+              "success": true
+            },
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 532,
+              "success": true
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "v2_observed",
+            "records": [
+              {
+                "call": 1,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "cc7d76992e4bc2e54bfdbecf173354fe289b1af2",
+                "status": "partial",
+                "evidenceTokens": 1839
+              },
+              {
+                "call": 2,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "588f5e8d021e5bea210c0ac1b68ee0896beb7399",
+                "status": "partial",
+                "evidenceTokens": 2549
+              }
+            ]
+          }
+        }
+      },
+      "model_patch": "diff --git a/changelog/10811.bugfix.rst b/changelog/10811.bugfix.rst\nnew file mode 100644\nindex 0000000..aa26414\n--- /dev/null\n+++ b/changelog/10811.bugfix.rst\n@@ -0,0 +1,2 @@\n+Fixed issue when using ``--import-mode=importlib`` together with ``--doctest-modules`` that caused modules\n+to be imported more than once, causing problems with modules that have import side effects.\ndiff --git a/src/_pytest/pathlib.py b/src/_pytest/pathlib.py\nindex e43310e..14fb2e3 100644\n--- a/src/_pytest/pathlib.py\n+++ b/src/_pytest/pathlib.py\n@@ -523,6 +523,8 @@ def import_path(\n \n     if mode is ImportMode.importlib:\n         module_name = module_name_from_path(path, root)\n+        with contextlib.suppress(KeyError):\n+            return sys.modules[module_name]\n \n         for meta_importer in sys.meta_path:\n             spec = meta_importer.find_spec(module_name, [str(path.parent)])\ndiff --git a/testing/acceptance_test.py b/testing/acceptance_test.py\nindex 453e269..429fb4e 100644\n--- a/testing/acceptance_test.py\n+++ b/testing/acceptance_test.py\n@@ -1315,3 +1315,38 @@ def test_function_return_non_none_warning(pytester: Pytester) -> None:\n     )\n     res = pytester.runpytest()\n     res.stdout.fnmatch_lines([\"*Did you mean to use `assert` instead of `return`?*\"])\n+\n+\n+def test_doctest_and_normal_imports_with_importlib(pytester: Pytester) -> None:\n+    \"\"\"\n+    Regression test for #10811: previously import_path with ImportMode.importlib would\n+    not return a module if already in sys.modules, resulting in modules being imported\n+    multiple times, which causes problems with modules that have import side effects.\n+    \"\"\"\n+    # Uses the exact reproducer form #10811, given it is very minimal\n+    # and illustrates the problem well.\n+    pytester.makepyfile(\n+        **{\n+            \"pmxbot/commands.py\": \"from . import logging\",\n+            \"pmxbot/logging.py\": \"\",\n+            \"tests/__init__.py\": \"\",\n+            \"tests/test_commands.py\": \"\"\"\n+                import importlib\n+                from pmxbot import logging\n+\n+                class TestCommands:\n+                    def test_boo(self):\n+                        assert importlib.import_module('pmxbot.logging') is logging\n+                \"\"\",\n+        }\n+    )\n+    pytester.makeini(\n+        \"\"\"\n+        [pytest]\n+        addopts=\n+            --doctest-modules\n+            --import-mode importlib\n+        \"\"\"\n+    )\n+    result = pytester.runpytest_subprocess()\n+    result.stdout.fnmatch_lines(\"*1 passed*\")\ndiff --git a/testing/test_pathlib.py b/testing/test_pathlib.py\nindex c15a81e..3d574e8 100644\n--- a/testing/test_pathlib.py\n+++ b/testing/test_pathlib.py\n@@ -7,6 +7,7 @@ from textwrap import dedent\n from types import ModuleType\n from typing import Any\n from typing import Generator\n+from typing import Iterator\n \n import pytest\n from _pytest.monkeypatch import MonkeyPatch\n@@ -282,29 +283,36 @@ class TestImportPath:\n             import_path(tmp_path / \"invalid.py\", root=tmp_path)\n \n     @pytest.fixture\n-    def simple_module(self, tmp_path: Path) -> Path:\n-        fn = tmp_path / \"_src/tests/mymod.py\"\n+    def simple_module(\n+        self, tmp_path: Path, request: pytest.FixtureRequest\n+    ) -> Iterator[Path]:\n+        name = f\"mymod_{request.node.name}\"\n+        fn = tmp_path / f\"_src/tests/{name}.py\"\n         fn.parent.mkdir(parents=True)\n         fn.write_text(\"def foo(x): return 40 + x\", encoding=\"utf-8\")\n-        return fn\n+        module_name = module_name_from_path(fn, root=tmp_path)\n+        yield fn\n+        sys.modules.pop(module_name, None)\n \n-    def test_importmode_importlib(self, simple_module: Path, tmp_path: Path) -> None:\n+    def test_importmode_importlib(\n+        self, simple_module: Path, tmp_path: Path, request: pytest.FixtureRequest\n+    ) -> None:\n         \"\"\"`importlib` mode does not change sys.path.\"\"\"\n         module = import_path(simple_module, mode=\"importlib\", root=tmp_path)\n         assert module.foo(2) == 42  # type: ignore[attr-defined]\n         assert str(simple_module.parent) not in sys.path\n         assert module.__name__ in sys.modules\n-        assert module.__name__ == \"_src.tests.mymod\"\n+        assert module.__name__ == f\"_src.tests.mymod_{request.node.name}\"\n         assert \"_src\" in sys.modules\n         assert \"_src.tests\" in sys.modules\n \n-    def test_importmode_twice_is_different_module(\n+    def test_remembers_previous_imports(\n         self, simple_module: Path, tmp_path: Path\n     ) -> None:\n-        \"\"\"`importlib` mode always returns a new module.\"\"\"\n+        \"\"\"`importlib` mode called remembers previous module (#10341, #10811).\"\"\"\n         module1 = import_path(simple_module, mode=\"importlib\", root=tmp_path)\n         module2 = import_path(simple_module, mode=\"importlib\", root=tmp_path)\n-        assert module1 is not module2\n+        assert module1 is module2\n \n     def test_no_meta_path_found(\n         self, simple_module: Path, monkeypatch: MonkeyPatch, tmp_path: Path\n@@ -317,6 +325,9 @@ class TestImportPath:\n         # mode='importlib' fails if no spec is found to load the module\n         import importlib.util\n \n+        # Force module to be re-imported.\n+        del sys.modules[module.__name__]\n+\n         monkeypatch.setattr(\n             importlib.util, \"spec_from_file_location\", lambda *args: None\n         )\n",
+      "patch_lines": 131,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "scikit-learn__scikit-learn-10508",
+      "repo": "scikit-learn/scikit-learn",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:36:20.217953",
+      "kepler": {
+        "success": true,
+        "duration_s": 203.8,
+        "cost_usd": 0.020421496200000003,
+        "tools": 42,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "read_file": 3,
+          "search_code": 5,
+          "shell": 29,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 721321,
+          "output_tokens": 28981,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 42,
+          "turns": 28,
+          "cli_reported_cost_usd": 0.020421496200000003,
+          "usage": {
+            "input_tokens": 721321,
+            "output_tokens": 28981,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 4155,
+              "success": true
+            },
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 562,
+              "success": true
+            },
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 4686,
+              "success": true
+            },
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 7756,
+              "success": true
+            },
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 4294,
+              "success": true
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "v2_observed",
+            "records": [
+              {
+                "call": 1,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "0a5935bba44fa1cd0232ddc2858292a325f5b69d",
+                "status": "partial",
+                "evidenceTokens": 1914
+              },
+              {
+                "call": 2,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "059dc0256cc96fbec0b3e74f1565e09a2ff1994d",
+                "status": "partial",
+                "evidenceTokens": 1941
+              },
+              {
+                "call": 3,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "0a5935bba44fa1cd0232ddc2858292a325f5b69d",
+                "status": "partial",
+                "evidenceTokens": 1908
+              },
+              {
+                "call": 4,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "0a5935bba44fa1cd0232ddc2858292a325f5b69d",
+                "status": "partial",
+                "evidenceTokens": 2560
+              },
+              {
+                "call": 5,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "0a5935bba44fa1cd0232ddc2858292a325f5b69d",
+                "status": "partial",
+                "evidenceTokens": 2195
+              }
+            ]
+          }
+        }
+      },
+      "model_patch": "diff --git a/.bahulam/tasks/done.md b/.bahulam/tasks/done.md\nnew file mode 100644\nindex 0000000..61e9dc7\n--- /dev/null\n+++ b/.bahulam/tasks/done.md\n@@ -0,0 +1,24 @@\n+# Done\n+\n+## LabelEncoder transform fails for empty lists (certain fit dtypes)\n+\n+- Root cause: `LabelEncoder.transform` validated/filtered labels via\n+  `np.unique`/`np.intersect1d`/`np.searchsorted` on `column_or_1d(y)`. For an\n+  empty `list`, `column_or_1d` yields an empty `float64` array, which numpy\n+  cannot safely cast to the `classes_` dtype when `classes_` is a string\n+  (`<U..`) dtype, so `np.searchsorted(self.classes_, y)` raised\n+  `TypeError: Cannot cast array data from dtype('float64') to dtype('<U32')`.\n+- Fix: `sklearn/preprocessing/label.py` - return `np.array([])` early in\n+  `LabelEncoder.transform` and `LabelEncoder.inverse_transform` when the\n+  (fitted-checked) input has zero samples, so the result no longer depends on\n+  the dtype used during `fit`.\n+- Also avoids `IndexError` in `inverse_transform` from float64 empty indices.\n+- Test added: `sklearn/preprocessing/tests/test_label.py::test_label_encoder_empty_transform`.\n+- Verification note: the repository's C extensions are not built in this\n+  environment and no C/Cython toolchain is available, so `import sklearn`\n+  (and therefore `pytest sklearn/preprocessing/tests/test_label.py`) fails at\n+  collection. The fix was verified with an isolated harness that loads\n+  `sklearn/preprocessing/label.py` with stubbed dependencies: the pre-fix file\n+  exhibits the bug and the patched file passes all LabelEncoder transform /\n+  inverse_transform checks (numeric + string classes, empty input, unseen-label\n+  errors, unfitted errors).\ndiff --git a/sklearn/preprocessing/label.py b/sklearn/preprocessing/label.py\nindex 61b8d4a..e0935d4 100644\n--- a/sklearn/preprocessing/label.py\n+++ b/sklearn/preprocessing/label.py\n@@ -127,6 +127,10 @@ class LabelEncoder(BaseEstimator, TransformerMixin):\n         check_is_fitted(self, 'classes_')\n         y = column_or_1d(y, warn=True)\n \n+        # transform of empty array is empty array\n+        if _num_samples(y) == 0:\n+            return np.array([])\n+\n         classes = np.unique(y)\n         if len(np.intersect1d(classes, self.classes_)) < len(classes):\n             diff = np.setdiff1d(classes, self.classes_)\n@@ -148,6 +152,10 @@ class LabelEncoder(BaseEstimator, TransformerMixin):\n         \"\"\"\n         check_is_fitted(self, 'classes_')\n \n+        # inverse_transform of empty array is empty array\n+        if _num_samples(y) == 0:\n+            return np.array([])\n+\n         diff = np.setdiff1d(y, np.arange(len(self.classes_)))\n         if len(diff):\n             raise ValueError(\ndiff --git a/sklearn/preprocessing/tests/test_label.py b/sklearn/preprocessing/tests/test_label.py\nindex 4f64fc6..6d6e982 100644\n--- a/sklearn/preprocessing/tests/test_label.py\n+++ b/sklearn/preprocessing/tests/test_label.py\n@@ -184,6 +184,19 @@ def test_label_encoder():\n     assert_raise_message(ValueError, msg, le.transform, \"apple\")\n \n \n+def test_label_encoder_empty_transform():\n+    # Check that transforming empty arrays works whatever the dtype used to\n+    # fit the LabelEncoder\n+    le = LabelEncoder()\n+    le.fit([1, 2])\n+    assert_array_equal(le.transform([]), [])\n+    assert_array_equal(le.inverse_transform([]), [])\n+\n+    le.fit([\"a\", \"b\"])\n+    assert_array_equal(le.transform([]), [])\n+    assert_array_equal(le.inverse_transform([]), [])\n+\n+\n def test_label_encoder_fit_transform():\n     # Test fit_transform\n     le = LabelEncoder()\n",
+      "patch_lines": 80,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "sphinx-doc__sphinx-7738",
+      "repo": "sphinx-doc/sphinx",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:39:45.122103",
+      "kepler": {
+        "success": true,
+        "duration_s": 253.4,
+        "cost_usd": 0.010558438799999998,
+        "tools": 45,
+        "tool_breakdown": {
+          "search_code": 1,
+          "list_files": 1,
+          "shell": 37,
+          "read_file": 3,
+          "edit_file": 3
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 623554,
+          "output_tokens": 15890,
+          "cache_read": 0,
+          "cache_write": 0
+        },
+        "telemetry": {
+          "terminal_state": "complete",
+          "process_exit_code": 0,
+          "complete_events": 1,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": 45,
+          "turns": 41,
+          "cli_reported_cost_usd": 0.010558438799999998,
+          "usage": {
+            "input_tokens": 623554,
+            "output_tokens": 15890,
+            "cache_read": 0,
+            "cache_write": 0,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 12135,
+              "success": true
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "v2_observed",
+            "records": [
+              {
+                "call": 1,
+                "tool": "search_code",
+                "engine": "v2",
+                "route": "code",
+                "snapshot": "59d4f430be4612ee8c54bcf2af551afb55bedadf",
+                "status": "partial",
+                "evidenceTokens": 2247
+              }
+            ]
+          }
+        }
+      },
+      "model_patch": "diff --git a/CHANGES b/CHANGES\nindex 48ab995..6430f76 100644\n--- a/CHANGES\n+++ b/CHANGES\n@@ -81,6 +81,7 @@ Features added\n Bugs fixed\n ----------\n \n+* #7734: napoleon: overescaped trailing underscore on attribute\n * #6703: autodoc: incremental build does not work for imported objects\n * #7564: autodoc: annotations not to be shown for descriptors\n * #6588: autodoc: Decorated inherited method has no documentation\ndiff --git a/sphinx/ext/napoleon/docstring.py b/sphinx/ext/napoleon/docstring.py\nindex 11409e6..32edd7f 100644\n--- a/sphinx/ext/napoleon/docstring.py\n+++ b/sphinx/ext/napoleon/docstring.py\n@@ -318,7 +318,7 @@ class GoogleDocstring:\n             return [line[min_indent:] for line in lines]\n \n     def _escape_args_and_kwargs(self, name: str) -> str:\n-        if name.endswith('_'):\n+        if name.endswith('_') and getattr(self._config, 'strip_signature_backslash', False):\n             name = name[:-1] + r'\\_'\n \n         if name[:2] == '**':\ndiff --git a/tests/test_ext_napoleon_docstring.py b/tests/test_ext_napoleon_docstring.py\nindex 3027a4c..738fd65 100644\n--- a/tests/test_ext_napoleon_docstring.py\n+++ b/tests/test_ext_napoleon_docstring.py\n@@ -1394,6 +1394,26 @@ Summary\n Attributes\n ----------\n \n+arg_ : type\n+    some description\n+\"\"\"\n+\n+        expected = \"\"\"\n+:ivar arg_: some description\n+:vartype arg_: type\n+\"\"\"\n+\n+        config = Config(napoleon_use_ivar=True)\n+        app = mock.Mock()\n+        actual = str(NumpyDocstring(docstring, config, app, \"class\"))\n+\n+        self.assertEqual(expected, actual)\n+\n+    def test_underscore_in_attribute_strip_signature_backslash(self):\n+        docstring = \"\"\"\n+Attributes\n+----------\n+\n arg_ : type\n     some description\n \"\"\"\n@@ -1404,6 +1424,7 @@ arg_ : type\n \"\"\"\n \n         config = Config(napoleon_use_ivar=True)\n+        config.strip_signature_backslash = True\n         app = mock.Mock()\n         actual = str(NumpyDocstring(docstring, config, app, \"class\"))\n \n",
+      "patch_lines": 64,
+      "status": "patched",
+      "retryable": false
+    },
+    {
+      "instance_id": "sympy__sympy-20322",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2026-12-31T09:41:54.027503",
+      "kepler": {
+        "success": false,
+        "duration_s": 1200,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {},
+        "telemetry": {
+          "terminal_state": "timeout",
+          "process_exit_code": null,
+          "complete_events": 0,
+          "error_events": 0,
+          "invalid_jsonl_lines": 0,
+          "tools_emitted": null,
+          "turns": null,
+          "cli_reported_cost_usd": null,
+          "usage": {
+            "input_tokens": null,
+            "output_tokens": null,
+            "cache_read": null,
+            "cache_write": null,
+            "reasoning_tokens": null
+          },
+          "retrieval": [
+            {
+              "tool": "search_code",
+              "call_observed": true,
+              "result_observed": true,
+              "engine_argument": null,
+              "duration_ms": 1701,
+              "success": true
+            }
+          ],
+          "uncorrelated_retrieval_events": 0,
+          "text_context_receipts": 0,
+          "session_hashes": [],
+          "actual_provider": null,
+          "actual_engine": null,
+          "index_duration_ms": null,
+          "retrieved_context_tokens": null,
+          "retrieval_observer": {
+            "status": "observation_incomplete",
+            "records": []
+          }
+        }
+      },
+      "status": "bahulam_failed",
+      "error": "Timeout",
+      "retryable": false
+    }
+  ]
+}
