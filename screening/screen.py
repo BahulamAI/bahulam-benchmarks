@@ -466,8 +466,8 @@ def validate_pilot():
         raise SystemExit("Pilot requires ten distinct instances")
     if _cli_version() != "0.2.13" or os.environ.get("BAHULAM_SEARCH_ENGINE") != "v2":
         raise SystemExit("Pilot requires CLI 0.2.13 and V2")
-    if HARNESS_PARALLEL != 1:
-        raise SystemExit("Pilot must run sequentially")
+    if HARNESS_PARALLEL not in (1, 2):
+        raise SystemExit("Pilot concurrency must be 1 or 2")
 
 
 def main() -> None:
