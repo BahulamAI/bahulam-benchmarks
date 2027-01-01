@@ -1,0 +1,50 @@
+{
+    "total_instances": 10,
+    "submitted_instances": 10,
+    "completed_instances": 7,
+    "resolved_instances": 5,
+    "unresolved_instances": 2,
+    "empty_patch_instances": 1,
+    "error_instances": 2,
+    "completed_ids": [
+        "django__django-12915",
+        "matplotlib__matplotlib-23563",
+        "pydata__xarray-4493",
+        "pylint-dev__pylint-7080",
+        "pytest-dev__pytest-11148",
+        "scikit-learn__scikit-learn-10508",
+        "sphinx-doc__sphinx-7738"
+    ],
+    "incomplete_ids": [],
+    "empty_patch_ids": [
+        "sympy__sympy-20322"
+    ],
+    "submitted_ids": [
+        "django__django-12915",
+        "matplotlib__matplotlib-23563",
+        "mwaskom__seaborn-3407",
+        "psf__requests-2674",
+        "pydata__xarray-4493",
+        "pylint-dev__pylint-7080",
+        "pytest-dev__pytest-11148",
+        "scikit-learn__scikit-learn-10508",
+        "sphinx-doc__sphinx-7738",
+        "sympy__sympy-20322"
+    ],
+    "resolved_ids": [
+        "django__django-12915",
+        "matplotlib__matplotlib-23563",
+        "pylint-dev__pylint-7080",
+        "pytest-dev__pytest-11148",
+        "sphinx-doc__sphinx-7738"
+    ],
+    "unresolved_ids": [
+        "pydata__xarray-4493",
+        "scikit-learn__scikit-learn-10508"
+    ],
+    "error_ids": [
+        "mwaskom__seaborn-3407",
+        "psf__requests-2674"
+    ],
+    "schema_version": 2
+}

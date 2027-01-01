@@ -1,0 +1,38 @@
+{
+  "kind": "Reconciliation of two official SWE-bench Lite harness reports; not a new full run",
+  "dataset": "princeton-nlp/SWE-bench_Lite",
+  "original_report_sha256": "39ce8dde970ae1e0f064cb9af754041806c1b572d56d846a12938bc912c8e329",
+  "retry_report_sha256": "9e50d39e2e1ca348e222cfcdd02f3a6ddac1632a17d23ec68e8a2b496c7ba210",
+  "prediction_sha256": "02d6b7606cba5e64bc69b34aaf0f9f5e76862d0651a01a45d5713844d2d7bb8c",
+  "submitted_instances": 10,
+  "retry_instances": [
+    "mwaskom__seaborn-3407",
+    "psf__requests-2674"
+  ],
+  "retry_workers": 1,
+  "retry_seconds": 221.0,
+  "retry_exit": 0,
+  "settled_cost_usd": null,
+  "resolved_ids": [
+    "django__django-12915",
+    "matplotlib__matplotlib-23563",
+    "mwaskom__seaborn-3407",
+    "pylint-dev__pylint-7080",
+    "pytest-dev__pytest-11148",
+    "sphinx-doc__sphinx-7738"
+  ],
+  "resolved_instances": 6,
+  "unresolved_ids": [
+    "psf__requests-2674",
+    "pydata__xarray-4493",
+    "scikit-learn__scikit-learn-10508"
+  ],
+  "unresolved_instances": 3,
+  "empty_patch_ids": [
+    "sympy__sympy-20322"
+  ],
+  "empty_patch_instances": 1,
+  "error_ids": [],
+  "error_instances": 0,
+  "resolve_rate": 0.6
+}
