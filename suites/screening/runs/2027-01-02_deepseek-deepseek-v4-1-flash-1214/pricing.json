@@ -122,6 +122,14 @@
       "supports_tools": true
     },
     {
+      "provider": "StreamLake",
+      "input_usd_per_1m": 0.075,
+      "output_usd_per_1m": 0.3,
+      "cache_read_usd_per_1m": 0.0015,
+      "context_length": 1024000,
+      "supports_tools": true
+    },
+    {
       "provider": "Fireworks",
       "input_usd_per_1m": 0.075,
       "output_usd_per_1m": 0.3,
@@ -298,14 +306,6 @@
       "supports_tools": true
     },
     {
-      "provider": "StreamLake",
-      "input_usd_per_1m": 0.12,
-      "output_usd_per_1m": 0.48,
-      "cache_read_usd_per_1m": 0.0024,
-      "context_length": 1024000,
-      "supports_tools": true
-    },
-    {
       "provider": "River",
       "input_usd_per_1m": 0.12,
       "output_usd_per_1m": 0.48,
@@ -402,18 +402,18 @@
       "supports_tools": true
     },
     {
-      "provider": "Morph",
-      "input_usd_per_1m": 0.16999999999999998,
-      "output_usd_per_1m": 0.16999999999999998,
-      "cache_read_usd_per_1m": 0.016,
-      "context_length": 1048576,
-      "supports_tools": true
-    },
-    {
       "provider": "Doubleword",
       "input_usd_per_1m": 0.18,
       "output_usd_per_1m": 0.72,
       "cache_read_usd_per_1m": 0.0036,
+      "context_length": 1048576,
+      "supports_tools": true
+    },
+    {
+      "provider": "Morph",
+      "input_usd_per_1m": 0.185,
+      "output_usd_per_1m": 0.11,
+      "cache_read_usd_per_1m": 0.012,
       "context_length": 1048576,
       "supports_tools": true
     },
@@ -498,6 +498,14 @@
       "supports_tools": true
     },
     {
+      "provider": "Morph",
+      "input_usd_per_1m": 0.48,
+      "output_usd_per_1m": 1.9,
+      "cache_read_usd_per_1m": 0.01,
+      "context_length": 1048576,
+      "supports_tools": true
+    },
+    {
       "provider": "Together",
       "input_usd_per_1m": 0.48,
       "output_usd_per_1m": 1.92,
@@ -510,14 +518,6 @@
       "input_usd_per_1m": 0.5,
       "output_usd_per_1m": 2.0,
       "cache_read_usd_per_1m": 0.01,
-      "context_length": 1048576,
-      "supports_tools": true
-    },
-    {
-      "provider": "Morph",
-      "input_usd_per_1m": 0.585,
-      "output_usd_per_1m": 2.3649999999999998,
-      "cache_read_usd_per_1m": 0.045,
       "context_length": 1048576,
       "supports_tools": true
     },
@@ -540,8 +540,8 @@
     {
       "provider": "Particle AI",
       "input_usd_per_1m": 0.65,
-      "output_usd_per_1m": 2.4499999999999997,
-      "cache_read_usd_per_1m": 0.028,
+      "output_usd_per_1m": 1.95,
+      "cache_read_usd_per_1m": 0.065,
       "context_length": 1048576,
       "supports_tools": true
     },

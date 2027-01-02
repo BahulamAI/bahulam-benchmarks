@@ -1,9 +1,9 @@
 {
   "schema_version": 2,
   "run_id": "2027-01-02_deepseek-deepseek-v4-1-flash-1214",
-  "run_started_at": "2027-01-02T04:03:01.880030Z",
-  "run_finished_at": "2027-01-02T13:27:26.866631Z",
-  "wall_clock_seconds": 33865.0,
+  "run_started_at": "2027-01-02T14:18:39.973666Z",
+  "run_finished_at": "2027-01-02T18:09:03.843984Z",
+  "wall_clock_seconds": 13823.9,
   "stage": "railway-inference-complete",
   "gates_verdict": "PENDING-VM",
   "gates_pending_vm": [
@@ -22,13 +22,13 @@
     "gateway_url": "https://gateway.bahulam.ai/v1",
     "dataset": "swe-bench-lite",
     "instance_file": "screening-300.txt",
-    "instance_count": 253,
-    "parallel": 2,
+    "instance_count": 300,
+    "parallel": 1,
     "timeout_s": 1200
   },
   "environment": {
-    "hostname": "85e14800817c",
-    "railway_deployment_id": "4ae62f6f-4132-486a-a6cf-9efd0be0160b",
+    "hostname": "5b486b4cd751",
+    "railway_deployment_id": "7712ab54-7c53-4123-afbb-df0891b3114f",
     "railway_service_id": "c038462e-274b-4d0d-bfe1-184e382c7888",
     "railway_project_id": "5752685d-0c17-4c9f-9a3c-887b58f1be68",
     "railway_region": null,
@@ -46,61 +46,61 @@
   },
   "pricing_snapshot_path": "pricing.json",
   "totals": {
-    "input_tokens": 171674461,
-    "output_tokens": 3996681,
+    "input_tokens": 200813736,
+    "output_tokens": 4952796,
     "cache_read_tokens": 0,
     "cache_write_tokens": 0,
     "reasoning_tokens": 0,
-    "tools_invoked": 8969,
+    "tools_invoked": 10474,
     "sub_agent_invocations": 0,
-    "harness_cost_usd": 2.9708,
+    "harness_cost_usd": 3.6753,
     "stagnation_triggers": 0
   },
   "distributions": {
     "cost_usd": {
-      "n": 253,
-      "mean": 0.0117,
-      "median": 0.0081,
-      "p95": 0.0352,
+      "n": 300,
+      "mean": 0.0123,
+      "median": 0.0085,
+      "p95": 0.0355,
       "min": 0,
       "max": 0.0758,
-      "sum": 2.9708
+      "sum": 3.6753
     },
     "duration_s": {
-      "n": 253,
-      "mean": 208.2099,
-      "median": 146.9,
-      "p95": 541.5,
+      "n": 300,
+      "mean": 219.6627,
+      "median": 154.6,
+      "p95": 575.6,
       "min": 25.5,
       "max": 1200,
-      "sum": 52677.1
+      "sum": 65898.8
     },
     "input_tokens": {
-      "n": 253,
-      "mean": 678555.1818,
-      "median": 374832,
+      "n": 300,
+      "mean": 669379.12,
+      "median": 375022.5,
       "p95": 2092946,
       "min": 0,
       "max": 7025360,
-      "sum": 171674461
+      "sum": 200813736
     },
     "output_tokens": {
-      "n": 253,
-      "mean": 15797.1581,
-      "median": 10136,
-      "p95": 47800,
+      "n": 300,
+      "mean": 16509.32,
+      "median": 10677.5,
+      "p95": 48422,
       "min": 0,
       "max": 132356,
-      "sum": 3996681
+      "sum": 4952796
     },
     "tools_per_instance": {
-      "n": 253,
-      "mean": 35.4506,
+      "n": 300,
+      "mean": 34.9133,
       "median": 28.0,
-      "p95": 85.0,
+      "p95": 79.0,
       "min": 0.0,
       "max": 134.0,
-      "sum": 8969.0
+      "sum": 10474.0
     }
   },
   "cache": {
@@ -109,14 +109,14 @@
     "cache_hit_ratio_input": 0.0
   },
   "tool_breakdown": {
-    "shell": 7164,
-    "read_file": 712,
-    "edit_file": 509,
-    "write_file": 236,
-    "search_code": 252,
+    "shell": 8358,
+    "read_file": 836,
+    "edit_file": 596,
+    "write_file": 270,
+    "search_code": 307,
     "search_files": 8,
-    "list_files": 27,
-    "get_project_overview": 48,
+    "list_files": 28,
+    "get_project_overview": 58,
     "bahulam_cli_info": 3,
     "bash": 2,
     "validate_file": 4,
@@ -125,22 +125,23 @@
     "delete_file": 1
   },
   "outcome_counts": {
-    "patched": 251,
-    "bahulam_failed": 2
+    "patched": 296,
+    "bahulam_failed": 3,
+    "no_changes": 1
   },
   "metrics": {
-    "instances_submitted": 253,
-    "patched": 251,
-    "patch_rate": 0.9921,
-    "tool_call_emission_rate": 0.9921,
-    "zero_tool_timeout_count": 2,
-    "avg_duration_s": 208.2,
-    "avg_input_tokens": 678555,
-    "avg_output_tokens": 15797,
+    "instances_submitted": 300,
+    "patched": 296,
+    "patch_rate": 0.9867,
+    "tool_call_emission_rate": 0.99,
+    "zero_tool_timeout_count": 3,
+    "avg_duration_s": 219.7,
+    "avg_input_tokens": 669379,
+    "avg_output_tokens": 16509,
     "cache_hit_pct": 0.0,
     "reasoning_token_ratio": 0,
-    "harness_cost_usd": 2.9708,
-    "harness_cost_per_patched_usd": 0.0118,
-    "total_tools_invoked": 8969
+    "harness_cost_usd": 3.6753,
+    "harness_cost_per_patched_usd": 0.0124,
+    "total_tools_invoked": 10474
   }
 }

@@ -1,13 +1,13 @@
 {
   "benchmark": "swe-bench-lite",
   "model": "deepseek/deepseek-v4.1-flash-1214",
-  "timestamp": "2027-01-02T11:49:59.139807",
-  "total": 253,
-  "passed": 251,
+  "timestamp": "2027-01-02T18:09:03.439879",
+  "total": 300,
+  "passed": 296,
   "failed": 0,
-  "errors": 2,
-  "pass_rate": 99.2,
-  "total_cost_usd": 2.971,
+  "errors": 4,
+  "pass_rate": 98.7,
+  "total_cost_usd": 3.675,
   "avg_cost_usd": 0.012,
   "results": [
     {
@@ -7430,6 +7430,1374 @@
       },
       "patch_lines": 14,
       "model_patch": "diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py\nindex 901918674a..8923ff6791 100644\n--- a/sympy/printing/latex.py\n+++ b/sympy/printing/latex.py\n@@ -1438,7 +1438,7 @@ def _print_MatrixBase(self, expr):\n \n     def _print_MatrixElement(self, expr):\n         return self.parenthesize(expr.parent, PRECEDENCE[\"Atom\"], strict=True) \\\n-            + '_{%s, %s}' % (expr.i, expr.j)\n+            + '_{%s, %s}' % (self._print(expr.i), self._print(expr.j))\n \n     def _print_MatrixSlice(self, expr):\n         def latexslice(x):\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-15346",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:18:44.430581",
+      "kepler": {
+        "success": true,
+        "duration_s": 429.7,
+        "cost_usd": 0.0145621392,
+        "tools": 47,
+        "tool_breakdown": {
+          "shell": 34,
+          "search_code": 3,
+          "get_project_overview": 1,
+          "read_file": 7,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1387072,
+          "output_tokens": 14330,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 15,
+      "model_patch": "diff --git a/sympy/simplify/trigsimp.py b/sympy/simplify/trigsimp.py\nindex 8ba346adbe..032d6175c6 100644\n--- a/sympy/simplify/trigsimp.py\n+++ b/sympy/simplify/trigsimp.py\n@@ -1143,8 +1143,8 @@ def _futrig(e, **kwargs):\n         lambda x: _eapply(factor, x, trigs),\n         TR14,  # factored powers of identities\n         [identity, lambda x: _eapply(_mexpand, x, trigs)],\n-        TRmorrie,\n         TR10i,  # sin-cos products > sin-cos of sums\n+        TRmorrie,\n         [identity, TR8],  # sin-cos products -> sin-cos of sums\n         [identity, lambda x: TR2i(TR2(x))],  # tan -> sin-cos -> tan\n         [\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-15678",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:26:06.710551",
+      "kepler": {
+        "success": true,
+        "duration_s": 141.9,
+        "cost_usd": 0.014546254800000005,
+        "tools": 21,
+        "tool_breakdown": {
+          "read_file": 3,
+          "edit_file": 3,
+          "shell": 14,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 236714,
+          "output_tokens": 30210,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 72,
+      "model_patch": "diff --git a/sympy/geometry/util.py b/sympy/geometry/util.py\nindex d32adc3066..fba1d701d1 100644\n--- a/sympy/geometry/util.py\n+++ b/sympy/geometry/util.py\n@@ -12,7 +12,7 @@\n \"\"\"\n from __future__ import division, print_function\n \n-from sympy import Function, Symbol, solve\n+from sympy import Eq, Function, Symbol, solve\n from sympy.core.compatibility import (\n     is_sequence, range, string_types, ordered)\n from sympy.core.containers import OrderedSet\n@@ -532,7 +532,15 @@ def idiff(eq, y, x, n=1):\n     ==========\n \n     y : the dependent variable or a list of dependent variables (with y first)\n+\n+        y can be a Symbol representing a function of x, or an explicit\n+        Function, e.g. ``f(x)``.  In the latter case the name of the\n+        function is used for the derivative.\n+\n     x : the variable that the derivative is being taken with respect to\n+\n+        ``x`` must be a symbol.\n+\n     n : the order of the derivative (default is 1)\n \n     Examples\n@@ -558,6 +566,19 @@ def idiff(eq, y, x, n=1):\n     >>> idiff(x + a + y, [y, a], x)\n     -Derivative(a, x) - 1\n \n+    The equation can also be given as an :class:`~.Eq`:\n+\n+    >>> from sympy import Eq, exp\n+    >>> idiff(Eq(y*exp(y), x*exp(x)), y, x)\n+    (x + 1)*exp(x - y)/(y + 1)\n+\n+    and the dependent variable can be an explicit function of ``x``:\n+\n+    >>> from sympy import Function\n+    >>> f = Function('f')\n+    >>> idiff(f(x)*exp(f(x)) - x*exp(x), f(x), x)\n+    (x + 1)*exp(x - f(x))/(f(x) + 1)\n+\n     See Also\n     ========\n \n@@ -570,12 +591,20 @@ def idiff(eq, y, x, n=1):\n         y = y[0]\n     elif isinstance(y, Symbol):\n         dep = {y}\n+    elif isinstance(y, Function):\n+        pass\n     else:\n         raise ValueError(\"expecting x-dependent symbol(s) but got: %s\" % y)\n \n+    if isinstance(eq, Eq):\n+        eq = eq.lhs - eq.rhs\n+\n     f = dict([(s, Function(\n         s.name)(x)) for s in eq.free_symbols if s != x and s in dep])\n-    dydx = Function(y.name)(x).diff(x)\n+    if isinstance(y, Symbol):\n+        dydx = Function(y.name)(x).diff(x)\n+    else:\n+        dydx = y.diff(x)\n     eq = eq.subs(f)\n     derivs = {}\n     for i in range(n):\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-16106",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:28:41.225960",
+      "kepler": {
+        "success": true,
+        "duration_s": 47.8,
+        "cost_usd": 0.004633839000000001,
+        "tools": 15,
+        "tool_breakdown": {
+          "shell": 13,
+          "edit_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 160463,
+          "output_tokens": 5570,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 45,
+      "model_patch": "diff --git a/sympy/printing/mathml.py b/sympy/printing/mathml.py\nindex 1aa0ee01a2..d4e4605022 100644\n--- a/sympy/printing/mathml.py\n+++ b/sympy/printing/mathml.py\n@@ -391,6 +391,17 @@ def translate(s):\n     _print_MatrixSymbol = _print_Symbol\n     _print_RandomSymbol = _print_Symbol\n \n+    def _print_Indexed(self, e):\n+        x = self.dom.createElement('apply')\n+        x.appendChild(self.dom.createElement('selector'))\n+        x.appendChild(self._print(e.base))\n+        for arg in e.indices:\n+            x.appendChild(self._print(arg))\n+        return x\n+\n+    def _print_IndexedBase(self, e):\n+        return self._print(e.label)\n+\n     def _print_Pow(self, e):\n         # Here we use root instead of power if the exponent is the reciprocal of an integer\n         if self._settings['root_notation'] and e.exp.is_Rational and e.exp.p == 1:\n@@ -848,6 +859,21 @@ def _print_MatrixSymbol(self, sym):\n \n     _print_RandomSymbol = _print_Symbol\n \n+    def _print_Indexed(self, e):\n+        msub = self.dom.createElement('msub')\n+        msub.appendChild(self._print(e.base))\n+        if len(e.indices) == 1:\n+            msub.appendChild(self._print(e.indices[0]))\n+        else:\n+            fence = self.dom.createElement('mfenced')\n+            for i in e.indices:\n+                fence.appendChild(self._print(i))\n+            msub.appendChild(fence)\n+        return msub\n+\n+    def _print_IndexedBase(self, e):\n+        return self._print(e.label)\n+\n     def _print_conjugate(self, expr):\n         enc = self.dom.createElement('menclose')\n         enc.setAttribute('notation', 'top')\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-16281",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:29:41.827261",
+      "kepler": {
+        "success": true,
+        "duration_s": 196.3,
+        "cost_usd": 0.015365028,
+        "tools": 28,
+        "tool_breakdown": {
+          "search_code": 3,
+          "read_file": 6,
+          "shell": 18,
+          "edit_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 586792,
+          "output_tokens": 21911,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 20,
+      "model_patch": "diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py\nindex 6d3cc05bd3..61519ce0fd 100644\n--- a/sympy/printing/pretty/pretty.py\n+++ b/sympy/printing/pretty/pretty.py\n@@ -490,11 +490,11 @@ def _print_Product(self, expr):\n         sign_height = 0\n \n         for lim in expr.limits:\n-            width = (func_height + 2) * 5 // 3 - 2\n+            width = (func_height + 2) * 5 // 3 - 4\n             sign_lines = []\n-            sign_lines.append(corner_chr + (horizontal_chr*width) + corner_chr)\n+            sign_lines.append(horizontal_chr + corner_chr + (horizontal_chr*width) + corner_chr + horizontal_chr)\n             for i in range(func_height + 1):\n-                sign_lines.append(vertical_chr + (' '*width) + vertical_chr)\n+                sign_lines.append(' ' + vertical_chr + (' '*width) + vertical_chr + ' ')\n \n             pretty_sign = stringPict('')\n             pretty_sign = prettyForm(*pretty_sign.stack(*sign_lines))\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-16503",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:33:10.016770",
+      "kepler": {
+        "success": true,
+        "duration_s": 77.7,
+        "cost_usd": 0.006248083799999999,
+        "tools": 28,
+        "tool_breakdown": {
+          "shell": 21,
+          "read_file": 3,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 292391,
+          "output_tokens": 8450,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 36,
+      "model_patch": "diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py\nindex 7a3de33522..edfdee096f 100644\n--- a/sympy/printing/pretty/pretty.py\n+++ b/sympy/printing/pretty/pretty.py\n@@ -564,7 +564,7 @@ def adjust(s, wid=None, how='<^>'):\n                 for i in reversed(range(1, d)):\n                     lines.append('%s/%s' % (' '*i, ' '*(w - i)))\n                 lines.append(\"/\" + \"_\"*(w - 1) + ',')\n-                return d, h + more, lines, 0\n+                return d, h + more, lines, more\n             else:\n                 w = w + more\n                 d = d + more\n@@ -619,7 +619,7 @@ def adjust(s, wid=None, how='<^>'):\n             if first:\n                 # change F baseline so it centers on the sign\n                 prettyF.baseline -= d - (prettyF.height()//2 -\n-                                         prettyF.baseline) - adjustment\n+                                         prettyF.baseline)\n                 first = False\n \n             # put padding to the right\n@@ -629,7 +629,11 @@ def adjust(s, wid=None, how='<^>'):\n             # put the present prettyF to the right\n             prettyF = prettyForm(*prettySign.right(prettyF))\n \n-        prettyF.baseline = max_upper + sign_height//2\n+        # adjust baseline of ascii mode sigma with an odd height so that it is\n+        # exactly through the center\n+        ascii_adjustment = ascii_mode if not adjustment else 0\n+        prettyF.baseline = max_upper + sign_height//2 + ascii_adjustment\n+\n         prettyF.binding = prettyForm.MUL\n         return prettyF\n \n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-16792",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:34:39.521140",
+      "kepler": {
+        "success": true,
+        "duration_s": 219.3,
+        "cost_usd": 0.026786133,
+        "tools": 43,
+        "tool_breakdown": {
+          "shell": 35,
+          "read_file": 6,
+          "edit_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 859165,
+          "output_tokens": 25165,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 43,
+      "model_patch": "diff --git a/sympy/utilities/codegen.py b/sympy/utilities/codegen.py\nindex f0befb2bd7..194aafc376 100644\n--- a/sympy/utilities/codegen.py\n+++ b/sympy/utilities/codegen.py\n@@ -695,6 +695,11 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):\n         arg_list = []\n \n         # setup input argument list\n+\n+        # helper to get dimensions for data for array-like args\n+        def dimensions(s):\n+            return [(S.Zero, dim - 1) for dim in s.shape]\n+\n         array_symbols = {}\n         for array in expressions.atoms(Indexed) | local_expressions.atoms(Indexed):\n             array_symbols[array.base.label] = array\n@@ -703,11 +708,8 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):\n \n         for symbol in sorted(symbols, key=str):\n             if symbol in array_symbols:\n-                dims = []\n                 array = array_symbols[symbol]\n-                for dim in array.shape:\n-                    dims.append((S.Zero, dim - 1))\n-                metadata = {'dimensions': dims}\n+                metadata = {'dimensions': dimensions(array)}\n             else:\n                 metadata = {}\n \n@@ -739,7 +741,11 @@ def routine(self, name, expr, argument_sequence=None, global_vars=None):\n                 try:\n                     new_args.append(name_arg_dict[symbol])\n                 except KeyError:\n-                    new_args.append(InputArgument(symbol))\n+                    if isinstance(symbol, (IndexedBase, MatrixSymbol)):\n+                        metadata = {'dimensions': dimensions(symbol)}\n+                    else:\n+                        metadata = {}\n+                    new_args.append(InputArgument(symbol, **metadata))\n             arg_list = new_args\n \n         return Routine(name, arg_list, return_val, local_vars, global_vars)\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-16988",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:38:31.108023",
+      "kepler": {
+        "success": true,
+        "duration_s": 172.4,
+        "cost_usd": 0.0105853524,
+        "tools": 39,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 28,
+          "read_file": 7,
+          "edit_file": 1,
+          "write_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 698194,
+          "output_tokens": 15232,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 14,
+      "model_patch": "diff --git a/sympy/sets/sets.py b/sympy/sets/sets.py\nindex 03cf57a30b..e4d240919f 100644\n--- a/sympy/sets/sets.py\n+++ b/sympy/sets/sets.py\n@@ -1260,7 +1260,7 @@ def __new__(cls, *args, **kwargs):\n         evaluate = kwargs.get('evaluate', global_evaluate[0])\n \n         # flatten inputs to merge intersections and iterables\n-        args = _sympify(args)\n+        args = list(ordered(set(_sympify(args))))\n \n         # Reduce sets using known rules\n         if evaluate:\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-17022",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:41:36.284831",
+      "kepler": {
+        "success": true,
+        "duration_s": 187.7,
+        "cost_usd": 0.0174146214,
+        "tools": 53,
+        "tool_breakdown": {
+          "shell": 50,
+          "search_code": 1,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 753735,
+          "output_tokens": 14697,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 19,
+      "model_patch": "diff --git a/sympy/printing/pycode.py b/sympy/printing/pycode.py\nindex 6ec7bd891c..662fa6c819 100644\n--- a/sympy/printing/pycode.py\n+++ b/sympy/printing/pycode.py\n@@ -608,6 +608,13 @@ def _print_MatrixBase(self, expr):\n             func = self._module_format('numpy.array')\n         return \"%s(%s)\" % (func, self._print(expr.tolist()))\n \n+    def _print_Identity(self, expr):\n+        shape = expr.shape\n+        if all([dim.is_Integer for dim in shape]):\n+            return \"%s(%s)\" % (self._module_format('numpy.eye'), self._print(expr.shape[0]))\n+        else:\n+            raise NotImplementedError(\"Symbolic matrix dimensions are not yet supported for identity matrices\")\n+\n     def _print_BlockMatrix(self, expr):\n         return '{0}({1})'.format(self._module_format('numpy.block'),\n                                  self._print(expr.args[0].tolist()))\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-17139",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:44:55.956303",
+      "kepler": {
+        "success": true,
+        "duration_s": 142.1,
+        "cost_usd": 0.010995138,
+        "tools": 21,
+        "tool_breakdown": {
+          "read_file": 1,
+          "shell": 17,
+          "edit_file": 1,
+          "write_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 178002,
+          "output_tokens": 12378,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 15,
+      "model_patch": "diff --git a/sympy/simplify/fu.py b/sympy/simplify/fu.py\nindex ad1130ef96..1e21801cec 100644\n--- a/sympy/simplify/fu.py\n+++ b/sympy/simplify/fu.py\n@@ -501,6 +501,9 @@ def _f(rv):\n         if not (rv.is_Pow and rv.base.func == f):\n             return rv\n \n+        if not rv.exp.is_real:\n+            return rv\n+\n         if (rv.exp < 0) == True:\n             return rv\n         if (rv.exp > max) == True:\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-17630",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:47:31.725159",
+      "kepler": {
+        "success": true,
+        "duration_s": 555.0,
+        "cost_usd": 0.023406814199999994,
+        "tools": 65,
+        "tool_breakdown": {
+          "shell": 60,
+          "read_file": 2,
+          "search_code": 1,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1442219,
+          "output_tokens": 38066,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 16,
+      "model_patch": "diff --git a/sympy/matrices/expressions/matexpr.py b/sympy/matrices/expressions/matexpr.py\nindex fd1e6d970a..547c804a27 100644\n--- a/sympy/matrices/expressions/matexpr.py\n+++ b/sympy/matrices/expressions/matexpr.py\n@@ -627,7 +627,9 @@ def _postprocessor(expr):\n                 # manipulate them like non-commutative scalars.\n                 return cls._from_args(nonmatrices + [mat_class(*matrices).doit(deep=False)])\n \n-        return mat_class(cls._from_args(nonmatrices), *matrices).doit(deep=False)\n+        if nonmatrices:\n+            return mat_class(cls._from_args(nonmatrices), *matrices).doit(deep=False)\n+        return mat_class(*matrices).doit(deep=False)\n     return _postprocessor\n \n \n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-17655",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T14:56:58.325916",
+      "kepler": {
+        "success": false,
+        "duration_s": 1200,
+        "cost_usd": 0,
+        "tools": 0,
+        "tool_breakdown": {},
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {}
+      },
+      "status": "bahulam_failed",
+      "error": "Timeout"
+    },
+    {
+      "instance_id": "sympy__sympy-18057",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:17:10.377421",
+      "kepler": {
+        "success": true,
+        "duration_s": 271.7,
+        "cost_usd": 0.021330703800000003,
+        "tools": 46,
+        "tool_breakdown": {
+          "read_file": 2,
+          "shell": 41,
+          "edit_file": 2,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1215603,
+          "output_tokens": 23670,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 18,
+      "model_patch": "diff --git a/sympy/core/expr.py b/sympy/core/expr.py\nindex 24d89897f7..7daae17df4 100644\n--- a/sympy/core/expr.py\n+++ b/sympy/core/expr.py\n@@ -121,10 +121,10 @@ def _hashable_content(self):\n \n     def __eq__(self, other):\n         try:\n-            other = sympify(other)\n+            other = _sympify(other)\n             if not isinstance(other, Expr):\n                 return False\n-        except (SympifyError, SyntaxError):\n+        except SympifyError:\n             return False\n         # check for pure number expr\n         if  not (self.is_Number and other.is_Number) and (\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-18087",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:21:54.651848",
+      "kepler": {
+        "success": true,
+        "duration_s": 209.2,
+        "cost_usd": 0.008926646400000002,
+        "tools": 34,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "search_code": 1,
+          "shell": 25,
+          "read_file": 4,
+          "edit_file": 2,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 626848,
+          "output_tokens": 10460,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 23,
+      "model_patch": "diff --git a/sympy/core/exprtools.py b/sympy/core/exprtools.py\nindex 57fad70407..a9db0d5c98 100644\n--- a/sympy/core/exprtools.py\n+++ b/sympy/core/exprtools.py\n@@ -448,14 +448,12 @@ def as_expr(self):  # Factors\n         args = []\n         for factor, exp in self.factors.items():\n             if exp != 1:\n-                b, e = factor.as_base_exp()\n                 if isinstance(exp, int):\n+                    b, e = factor.as_base_exp()\n                     e = _keep_coeff(Integer(exp), e)\n-                elif isinstance(exp, Rational):\n-                    e = _keep_coeff(exp, e)\n+                    args.append(b**e)\n                 else:\n-                    e *= exp\n-                args.append(b**e)\n+                    args.append(factor**exp)\n             else:\n                 args.append(factor)\n         return Mul(*args)\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-18189",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:25:36.295391",
+      "kepler": {
+        "success": true,
+        "duration_s": 109.8,
+        "cost_usd": 0.0056711591999999995,
+        "tools": 13,
+        "tool_breakdown": {
+          "search_code": 5,
+          "read_file": 3,
+          "shell": 4,
+          "edit_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 127720,
+          "output_tokens": 8511,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 14,
+      "model_patch": "diff --git a/sympy/solvers/diophantine.py b/sympy/solvers/diophantine.py\nindex 6092e35dab..b43f5c1dcf 100644\n--- a/sympy/solvers/diophantine.py\n+++ b/sympy/solvers/diophantine.py\n@@ -182,7 +182,7 @@ def diophantine(eq, param=symbols(\"t\", integer=True), syms=None,\n             if syms != var:\n                 dict_sym_index = dict(zip(syms, range(len(syms))))\n                 return {tuple([t[dict_sym_index[i]] for i in var])\n-                            for t in diophantine(eq, param)}\n+                            for t in diophantine(eq, param, permute=permute)}\n         n, d = eq.as_numer_denom()\n         if n.is_number:\n             return set()\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-18199",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:27:38.379607",
+      "kepler": {
+        "success": true,
+        "duration_s": 235.9,
+        "cost_usd": 0.020266085399999995,
+        "tools": 39,
+        "tool_breakdown": {
+          "shell": 28,
+          "read_file": 7,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 807871,
+          "output_tokens": 18733,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 100,
+      "model_patch": "diff --git a/sympy/ntheory/residue_ntheory.py b/sympy/ntheory/residue_ntheory.py\nindex 9a3052d4c3..5f3b148668 100644\n--- a/sympy/ntheory/residue_ntheory.py\n+++ b/sympy/ntheory/residue_ntheory.py\n@@ -743,6 +743,74 @@ def _nthroot_mod1(s, q, p, all_roots):\n     return min(res)\n \n \n+def _help(m, prime_modulo_method, diff_method, expr_val):\n+    \"\"\"\n+    Helper function for _nthroot_mod_composite.\n+\n+    Parameters\n+    ==========\n+\n+    m : positive integer\n+    prime_modulo_method : function to calculate the root of the congruence\n+        equation for the prime divisors of m\n+    diff_method : function to calculate derivative of expression at any\n+        given point\n+    expr_val : function to calculate value of the expression at any\n+        given point\n+    \"\"\"\n+    from sympy.ntheory.modular import crt\n+    from itertools import product\n+    f = factorint(m)\n+    dd = {}\n+    for p, e in f.items():\n+        tot_roots = set()\n+        if e == 1:\n+            tot_roots.update(prime_modulo_method(p))\n+        else:\n+            for root in prime_modulo_method(p):\n+                diff = diff_method(root, p)\n+                if diff != 0:\n+                    ppow = p\n+                    m_inv = mod_inverse(diff, p)\n+                    for j in range(1, e):\n+                        ppow *= p\n+                        root = (root - expr_val(root, ppow) * m_inv) % ppow\n+                    tot_roots.add(root)\n+                else:\n+                    new_base = p\n+                    roots_in_base = {root}\n+                    while new_base < pow(p, e):\n+                        new_base *= p\n+                        new_roots = set()\n+                        for k in roots_in_base:\n+                            if expr_val(k, new_base) != 0:\n+                                continue\n+                            while k not in new_roots:\n+                                new_roots.add(k)\n+                                k = (k + (new_base // p)) % new_base\n+                        roots_in_base = new_roots\n+                    tot_roots = tot_roots | roots_in_base\n+        if tot_roots == set():\n+            return []\n+        dd[pow(p, e)] = tot_roots\n+    a = []\n+    m = []\n+    for x, y in dd.items():\n+        m.append(x)\n+        a.append(list(y))\n+    return sorted({crt(m, list(i))[0] for i in product(*a)})\n+\n+\n+def _nthroot_mod_composite(a, n, m):\n+    \"\"\"\n+    Find the solutions to ``x**n = a mod m`` when m is not prime.\n+    \"\"\"\n+    return _help(m,\n+        lambda p: nthroot_mod(a, n, p, True),\n+        lambda root, p: (pow(root, n - 1, p) * (n % p)) % p,\n+        lambda root, p: (pow(root, n, p) - a) % p)\n+\n+\n def nthroot_mod(a, n, p, all_roots=False):\n     \"\"\"\n     Find the solutions to ``x**n = a mod p``\n@@ -768,14 +836,16 @@ def nthroot_mod(a, n, p, all_roots=False):\n     \"\"\"\n     from sympy.core.numbers import igcdex\n     a, n, p = as_int(a), as_int(n), as_int(p)\n+    a = a % p\n     if n == 2:\n         return sqrt_mod(a, p, all_roots)\n     # see Hackman \"Elementary Number Theory\" (2009), page 76\n+    if not isprime(p):\n+        return _nthroot_mod_composite(a, n, p)\n+    if a % p == 0:\n+        return [0]\n     if not is_nthpow_residue(a, n, p):\n         return None\n-    if not isprime(p):\n-        raise NotImplementedError(\"Not implemented for composite p\")\n-\n     if (p - 1) % n == 0:\n         return _nthroot_mod1(a, n, p, all_roots)\n     # The roots of ``x**n - a = 0 (mod p)`` are roots of\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-18532",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:31:46.936166",
+      "kepler": {
+        "success": true,
+        "duration_s": 586.7,
+        "cost_usd": 0.013244800800000001,
+        "tools": 49,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "search_code": 2,
+          "read_file": 3,
+          "shell": 38,
+          "edit_file": 4,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 574708,
+          "output_tokens": 23208,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 51,
+      "model_patch": "diff --git a/sympy/core/basic.py b/sympy/core/basic.py\nindex 6866648d4e..86f7b5390d 100644\n--- a/sympy/core/basic.py\n+++ b/sympy/core/basic.py\n@@ -434,7 +434,7 @@ def _repr_latex_(self):\n     def atoms(self, *types):\n         \"\"\"Returns the atoms that form the current object.\n \n-        By default, only objects that are truly atomic and can't\n+        By default, only objects that are truly atomic and cannot\n         be divided into smaller pieces are returned: symbols, numbers,\n         and number symbols like I and pi. It is possible to request\n         atoms of any type, however, as demonstrated below.\n@@ -504,10 +504,13 @@ def atoms(self, *types):\n             types = tuple(\n                 [t if isinstance(t, type) else type(t) for t in types])\n         else:\n-            types = (Atom,)\n+            types = None\n         result = set()\n         for expr in preorder_traversal(self):\n-            if isinstance(expr, types):\n+            if types is None:\n+                if not expr.args:\n+                    result.add(expr)\n+            elif isinstance(expr, types):\n                 result.add(expr)\n         return result\n \ndiff --git a/sympy/matrices/common.py b/sympy/matrices/common.py\nindex 5b3c244b1c..0bd177afb7 100644\n--- a/sympy/matrices/common.py\n+++ b/sympy/matrices/common.py\n@@ -13,7 +13,6 @@\n \n from sympy.assumptions.refine import refine\n from sympy.core import SympifyError, Add\n-from sympy.core.basic import Atom\n from sympy.core.compatibility import (\n     Iterable, as_int, is_sequence, reduce)\n from sympy.core.decorators import call_highest_priority\n@@ -1173,8 +1172,6 @@ def atoms(self, *types):\n         \"\"\"\n \n         types = tuple(t if isinstance(t, type) else type(t) for t in types)\n-        if not types:\n-            types = (Atom,)\n         return self._eval_atoms(*types)\n \n     @property\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-18621",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:41:45.782369",
+      "kepler": {
+        "success": true,
+        "duration_s": 408.4,
+        "cost_usd": 0.013309333799999998,
+        "tools": 38,
+        "tool_breakdown": {
+          "shell": 36,
+          "read_file": 1,
+          "edit_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 518181,
+          "output_tokens": 22911,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 14,
+      "model_patch": "diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py\nindex 11aebbc59f..b821c42845 100644\n--- a/sympy/matrices/expressions/blockmatrix.py\n+++ b/sympy/matrices/expressions/blockmatrix.py\n@@ -301,7 +301,7 @@ def blocks(self):\n         data = [[mats[i] if i == j else ZeroMatrix(mats[i].rows, mats[j].cols)\n                         for j in range(len(mats))]\n                         for i in range(len(mats))]\n-        return ImmutableDenseMatrix(data)\n+        return ImmutableDenseMatrix(data, evaluate=False)\n \n     @property\n     def shape(self):\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-18698",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:48:46.770628",
+      "kepler": {
+        "success": true,
+        "duration_s": 500.8,
+        "cost_usd": 0.017016039599999998,
+        "tools": 73,
+        "tool_breakdown": {
+          "shell": 69,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1514834,
+          "output_tokens": 22979,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 47,
+      "model_patch": "diff --git a/doc/src/modules/polys/basics.rst b/doc/src/modules/polys/basics.rst\nindex 5b5a4e1635..6df5105390 100644\n--- a/doc/src/modules/polys/basics.rst\n+++ b/doc/src/modules/polys/basics.rst\n@@ -536,11 +536,13 @@ factors (not necessarily irreducible) of degree 1, 2 etc.::\n     >>> f = 2*x**2 + 5*x**3 + 4*x**4 + x**5\n \n     >>> sqf_list(f)\n-    (1, [(x + 2, 1), (x, 2), (x + 1, 2)])\n+                       2\n+    (1, [(x + 2, 1), (x  + x, 2)])\n \n     >>> sqf(f)\n-     2        2\n-    x *(x + 1) *(x + 2)\n+                    2\n+            / 2    \\\n+    (x + 2)*\\x  + x/\n \n Factorization\n -------------\ndiff --git a/sympy/polys/polytools.py b/sympy/polys/polytools.py\nindex c9e77a901f..7c2a6d74ad 100644\n--- a/sympy/polys/polytools.py\n+++ b/sympy/polys/polytools.py\n@@ -2,7 +2,8 @@\n \n from __future__ import print_function, division\n \n-from functools import wraps\n+from functools import wraps, reduce\n+from operator import mul\n \n from sympy.core import (\n     S, Basic, Expr, I, Integer, Add, Mul, Dummy, Tuple\n@@ -5950,6 +5951,10 @@ def _symbolic_factor_list(expr, opt, method):\n \n                 factors.append((_factors_product(other), exp))\n \n+    if method == 'sqf':\n+        factors = [(reduce(mul, (f for f, _ in factors if _ == k)), k)\n+                   for k in {i for _, i in factors}]\n+\n     return coeff, factors\n \n \n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-18835",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:57:20.025331",
+      "kepler": {
+        "success": true,
+        "duration_s": 109.5,
+        "cost_usd": 0.0034962522,
+        "tools": 12,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 7,
+          "read_file": 2,
+          "edit_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 82577,
+          "output_tokens": 5524,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 24,
+      "model_patch": "diff --git a/sympy/utilities/iterables.py b/sympy/utilities/iterables.py\nindex d96e76263b..82d9d487d1 100644\n--- a/sympy/utilities/iterables.py\n+++ b/sympy/utilities/iterables.py\n@@ -2109,12 +2109,18 @@ def uniq(seq, result=None):\n     try:\n         seen = set()\n         result = result or []\n+        n = len(seq) if hasattr(seq, '__len__') else None\n         for i, s in enumerate(seq):\n             if not (s in seen or seen.add(s)):\n                 yield s\n+                if n is not None and len(seq) != n:\n+                    raise RuntimeError('list changed size during iteration')\n     except TypeError:\n+        n = len(seq) if hasattr(seq, '__len__') else None\n         if s not in result:\n             yield s\n+            if n is not None and len(seq) != n:\n+                raise RuntimeError('list changed size during iteration')\n             result.append(s)\n         if hasattr(seq, '__getitem__'):\n             for s in uniq(seq[i + 1:], result):\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-19007",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T15:59:21.671348",
+      "kepler": {
+        "success": true,
+        "duration_s": 311.1,
+        "cost_usd": 0.026342395199999993,
+        "tools": 31,
+        "tool_breakdown": {
+          "search_code": 1,
+          "read_file": 4,
+          "shell": 21,
+          "edit_file": 4,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 525164,
+          "output_tokens": 29295,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 45,
+      "model_patch": "diff --git a/sympy/matrices/expressions/blockmatrix.py b/sympy/matrices/expressions/blockmatrix.py\nindex b821c42845..67477076f1 100644\n--- a/sympy/matrices/expressions/blockmatrix.py\n+++ b/sympy/matrices/expressions/blockmatrix.py\n@@ -7,7 +7,8 @@\n from sympy.utilities import sift\n from sympy.utilities.misc import filldedent\n \n-from sympy.matrices.expressions.matexpr import MatrixExpr, ZeroMatrix, Identity\n+from sympy.matrices.expressions.matexpr import (MatrixExpr, ZeroMatrix,\n+    Identity, MatrixElement)\n from sympy.matrices.expressions.matmul import MatMul\n from sympy.matrices.expressions.matadd import MatAdd\n from sympy.matrices.expressions.matpow import MatPow\n@@ -234,16 +235,25 @@ def transpose(self):\n \n     def _entry(self, i, j, **kwargs):\n         # Find row entry\n+        orig_i, orig_j = i, j\n         for row_block, numrows in enumerate(self.rowblocksizes):\n-            if (i < numrows) != False:\n+            cmp = i < numrows\n+            if cmp == True:\n                 break\n-            else:\n+            elif cmp == False:\n                 i -= numrows\n+            elif row_block < self.blockshape[0] - 1:\n+                # Can't tell which block and it's not the last one, return unevaluated\n+                return MatrixElement(self, orig_i, orig_j)\n         for col_block, numcols in enumerate(self.colblocksizes):\n-            if (j < numcols) != False:\n+            cmp = j < numcols\n+            if cmp == True:\n                 break\n-            else:\n+            elif cmp == False:\n                 j -= numcols\n+            elif col_block < self.blockshape[1] - 1:\n+                # Can't tell which block and it's not the last one, return unevaluated\n+                return MatrixElement(self, orig_i, orig_j)\n         return self.blocks[row_block, col_block][i, j]\n \n     @property\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-19254",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:04:45.072937",
+      "kepler": {
+        "success": true,
+        "duration_s": 331.3,
+        "cost_usd": 0.020829984,
+        "tools": 59,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 51,
+          "read_file": 3,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1010816,
+          "output_tokens": 36168,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 91,
+      "model_patch": "diff --git a/doc/src/modules/polys/literature.rst b/doc/src/modules/polys/literature.rst\nindex 7cc9022b1b..27395396d8 100644\n--- a/doc/src/modules/polys/literature.rst\n+++ b/doc/src/modules/polys/literature.rst\n@@ -141,4 +141,8 @@ a theoretical foundation for implementing polynomials manipulation module.\n \n .. [Stiller96] P Stiller. \"An introduction to the theory of resultants\",\n     Mathematics and Computer Science, T&M University, 1996, Citeseer,\n-    http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.590.2021&rep=rep1&type=pdf.\n\\ No newline at end of file\n+    http://citeseerx.ist.psu.edu/viewdoc/download?doi=10.1.1.590.2021&rep=rep1&type=pdf.\n+\n+.. [Abbott13] John Abbott. \"Bounds on factors in Z[x]\".\n+    Journal of Symbolic Computation 50 (2013), pp. 532-563\n+    https://doi.org/10.1016/j.jsc.2012.09.004\n\\ No newline at end of file\ndiff --git a/sympy/polys/factortools.py b/sympy/polys/factortools.py\nindex 93298f47e6..069570d9bf 100644\n--- a/sympy/polys/factortools.py\n+++ b/sympy/polys/factortools.py\n@@ -124,12 +124,64 @@ def dmp_trial_division(f, factors, u, K):\n \n \n def dup_zz_mignotte_bound(f, K):\n-    \"\"\"Mignotte bound for univariate polynomials in `K[x]`. \"\"\"\n-    a = dup_max_norm(f, K)\n-    b = abs(dup_LC(f, K))\n-    n = dup_degree(f)\n+    \"\"\"\n+    The Knuth-Cohen variant of Mignotte bound for\n+    univariate polynomials in ``K[x]``.\n \n-    return K.sqrt(K(n + 1))*2**n*a*b\n+    Examples\n+    ========\n+\n+    >>> from sympy.polys import ring, ZZ\n+    >>> R, x = ring(\"x\", ZZ)\n+\n+    >>> f = x**3 + 14*x**2 + 56*x + 64\n+    >>> R.dup_zz_mignotte_bound(f)\n+    152\n+\n+    By checking ``factor(f)`` we can see that max coeff is 8\n+\n+    Also consider a case that ``f`` is irreducible for example\n+    ``f = 2*x**2 + 3*x + 4``. To avoid a bug for these cases, we return the\n+    bound plus the max coefficient of ``f``\n+\n+    >>> f = 2*x**2 + 3*x + 4\n+    >>> R.dup_zz_mignotte_bound(f)\n+    6\n+\n+    Lastly, to see the difference between the new and the old Mignotte bound\n+    consider the irreducible polynomial:\n+\n+    >>> f = 87*x**7 + 4*x**6 + 80*x**5 + 17*x**4 + 9*x**3 + 12*x**2 + 49*x + 26\n+    >>> R.dup_zz_mignotte_bound(f)\n+    744\n+\n+    The new Mignotte bound is 744 whereas the old one (SymPy 1.5.1) is 1937664.\n+\n+\n+    References\n+    ==========\n+\n+    ..[1] [Abbott13]_\n+\n+    \"\"\"\n+    from sympy.functions.combinatorial.factorials import binomial\n+    d = dup_degree(f)\n+    delta = _ceil(d / 2)\n+    delta2 = _ceil(delta / 2)\n+\n+    # euclidean-norm\n+    eucl_norm = K.sqrt( sum( cf**2 for cf in f ) )\n+\n+    # biggest values of binomial coefficients (p. 538 of reference)\n+    t1 = binomial(delta - 1, delta2)\n+    t2 = binomial(delta - 1, delta2 - 1)\n+\n+    lc = K.abs(dup_LC(f, K))   # leading coefficient\n+    bound = t1 * eucl_norm + t2 * lc   # (p. 538 of reference)\n+    bound += dup_max_norm(f, K) # add max coeff for irreducible polys\n+    bound = _ceil(bound / 2) * 2   # round up to even integer\n+\n+    return bound\n \n \n def dmp_zz_mignotte_bound(f, u, K):\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-19487",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:10:29.250205",
+      "kepler": {
+        "success": true,
+        "duration_s": 81.3,
+        "cost_usd": 0.0030395904000000006,
+        "tools": 11,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 7,
+          "read_file": 2,
+          "edit_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 117564,
+          "output_tokens": 3185,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 15,
+      "model_patch": "diff --git a/sympy/functions/elementary/complexes.py b/sympy/functions/elementary/complexes.py\nindex 7fda45982b..f2354bcf72 100644\n--- a/sympy/functions/elementary/complexes.py\n+++ b/sympy/functions/elementary/complexes.py\n@@ -394,6 +394,9 @@ def _eval_rewrite_as_Heaviside(self, arg, **kwargs):\n         if arg.is_extended_real:\n             return Heaviside(arg, H0=S(1)/2) * 2 - 1\n \n+    def _eval_rewrite_as_Abs(self, arg, **kwargs):\n+        return Piecewise((0, Eq(arg, 0)), (arg/Abs(arg), True))\n+\n     def _eval_simplify(self, **kwargs):\n         return self.func(self.args[0].factor())  # XXX include doit?\n \n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-20049",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:12:03.405849",
+      "kepler": {
+        "success": true,
+        "duration_s": 303.4,
+        "cost_usd": 0.026903942999999996,
+        "tools": 21,
+        "tool_breakdown": {
+          "shell": 17,
+          "read_file": 2,
+          "edit_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 351195,
+          "output_tokens": 32384,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 37,
+      "model_patch": "diff --git a/sympy/physics/vector/point.py b/sympy/physics/vector/point.py\nindex d4e3cfcc90..243f6d024d 100644\n--- a/sympy/physics/vector/point.py\n+++ b/sympy/physics/vector/point.py\n@@ -242,8 +242,8 @@ def acc(self, frame):\n \n         _check_frame(frame)\n         if not (frame in self._acc_dict):\n-            if self._vel_dict[frame] != 0:\n-                return (self._vel_dict[frame]).dt(frame)\n+            if self._vel_dict.get(frame, None) != 0:\n+                return self.vel(frame).dt(frame)\n             else:\n                 return Vector(0)\n         return self._acc_dict[frame]\n@@ -519,6 +519,20 @@ def vel(self, frame):\n \n         _check_frame(frame)\n         if not (frame in self._vel_dict):\n+            # A velocity is not defined for this point in this frame, so try\n+            # to calculate it from the nearest point in the position tree\n+            # that has a velocity defined in this frame.\n+            visited = []\n+            queue = [self]\n+            while queue:  # BFS to find nearest point\n+                node = queue.pop(0)\n+                if node not in visited:\n+                    visited.append(node)\n+                    if frame in node._vel_dict:\n+                        return (node._vel_dict[frame] +\n+                                self.pos_from(node).dt(frame))\n+                    for neighbor in node._pos_dict.keys():\n+                        queue.append(neighbor)\n             raise ValueError('Velocity of point ' + self.name + ' has not been'\n                              ' defined in ReferenceFrame ' + frame.name)\n         return self._vel_dict[frame]\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-20154",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:17:19.148022",
+      "kepler": {
+        "success": true,
+        "duration_s": 82.2,
+        "cost_usd": 0.0044496438,
+        "tools": 23,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 13,
+          "read_file": 2,
+          "edit_file": 6,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 280027,
+          "output_tokens": 4907,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 76,
+      "model_patch": "diff --git a/sympy/utilities/iterables.py b/sympy/utilities/iterables.py\nindex dd36dea304..03e1003eae 100644\n--- a/sympy/utilities/iterables.py\n+++ b/sympy/utilities/iterables.py\n@@ -1719,40 +1719,25 @@ def partitions(n, m=None, k=None, size=False):\n     The numbers appearing in the partition (the key of the returned dict)\n     are limited with k:\n \n-    >>> for p in partitions(6, k=2):  # doctest: +SKIP\n+    >>> for p in partitions(6, k=2):\n     ...     print(p)\n     {2: 3}\n-    {1: 2, 2: 2}\n-    {1: 4, 2: 1}\n+    {2: 2, 1: 2}\n+    {2: 1, 1: 4}\n     {1: 6}\n \n     The maximum number of parts in the partition (the sum of the values in\n     the returned dict) are limited with m (default value, None, gives\n     partitions from 1 through n):\n \n-    >>> for p in partitions(6, m=2):  # doctest: +SKIP\n+    >>> for p in partitions(6, m=2):\n     ...     print(p)\n     ...\n     {6: 1}\n-    {1: 1, 5: 1}\n-    {2: 1, 4: 1}\n+    {5: 1, 1: 1}\n+    {4: 1, 2: 1}\n     {3: 2}\n \n-    Note that the _same_ dictionary object is returned each time.\n-    This is for speed:  generating each partition goes quickly,\n-    taking constant time, independent of n.\n-\n-    >>> [p for p in partitions(6, k=2)]\n-    [{1: 6}, {1: 6}, {1: 6}, {1: 6}]\n-\n-    If you want to build a list of the returned dictionaries then\n-    make a copy of them:\n-\n-    >>> [p.copy() for p in partitions(6, k=2)]  # doctest: +SKIP\n-    [{2: 3}, {1: 2, 2: 2}, {1: 4, 2: 1}, {1: 6}]\n-    >>> [(M, p.copy()) for M, p in partitions(6, k=2, size=True)]  # doctest: +SKIP\n-    [(3, {2: 3}), (4, {1: 2, 2: 2}), (5, {1: 4, 2: 1}), (6, {1: 6})]\n-\n     References\n     ==========\n \n@@ -1802,9 +1787,9 @@ def partitions(n, m=None, k=None, size=False):\n         keys.append(r)\n     room = m - q - bool(r)\n     if size:\n-        yield sum(ms.values()), ms\n+        yield sum(ms.values()), ms.copy()\n     else:\n-        yield ms\n+        yield ms.copy()\n \n     while keys != [1]:\n         # Reuse any 1's.\n@@ -1842,9 +1827,9 @@ def partitions(n, m=None, k=None, size=False):\n             break\n         room -= need\n         if size:\n-            yield sum(ms.values()), ms\n+            yield sum(ms.values()), ms.copy()\n         else:\n-            yield ms\n+            yield ms.copy()\n \n \n def ordered_partitions(n, m=None, sort=True):\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-20212",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:18:53.423344",
+      "kepler": {
+        "success": true,
+        "duration_s": 211.0,
+        "cost_usd": 0.007897155,
+        "tools": 25,
+        "tool_breakdown": {
+          "search_code": 3,
+          "read_file": 6,
+          "shell": 14,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 319083,
+          "output_tokens": 11944,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 17,
+      "model_patch": "diff --git a/sympy/core/numbers.py b/sympy/core/numbers.py\nindex 2c50002de3..98f7c61f71 100644\n--- a/sympy/core/numbers.py\n+++ b/sympy/core/numbers.py\n@@ -2623,9 +2623,9 @@ def __neg__():\n         return S.Zero\n \n     def _eval_power(self, expt):\n-        if expt.is_positive:\n+        if expt.is_extended_positive:\n             return self\n-        if expt.is_negative:\n+        if expt.is_extended_negative:\n             return S.ComplexInfinity\n         if expt.is_extended_real is False:\n             return S.NaN\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-20322",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:22:37.063658",
+      "kepler": {
+        "success": true,
+        "duration_s": 1183.9,
+        "cost_usd": 0.03545349059999999,
+        "tools": 66,
+        "tool_breakdown": {
+          "shell": 61,
+          "search_code": 1,
+          "read_file": 2,
+          "edit_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1314149,
+          "output_tokens": 36240,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 78,
+      "model_patch": "diff --git a/sympy/core/mul.py b/sympy/core/mul.py\nindex 46f310b122..251b7fa4c7 100644\n--- a/sympy/core/mul.py\n+++ b/sympy/core/mul.py\n@@ -7,7 +7,7 @@\n from .singleton import S\n from .operations import AssocOp, AssocOpDispatcher\n from .cache import cacheit\n-from .logic import fuzzy_not, _fuzzy_group, fuzzy_and\n+from .logic import fuzzy_not, _fuzzy_group\n from .compatibility import reduce\n from .expr import Expr\n from .parameters import global_parameters\n@@ -1262,27 +1262,47 @@ def _eval_is_zero(self):\n                     zero = None\n         return zero\n \n+    # without involving odd/even checks this code would suffice:\n+    #_eval_is_integer = lambda self: _fuzzy_group(\n+    #    (a.is_integer for a in self.args), quick_exit=True)\n     def _eval_is_integer(self):\n-        from sympy import fraction\n-        from sympy.core.numbers import Float\n-\n         is_rational = self._eval_is_rational()\n         if is_rational is False:\n             return False\n \n-        # use exact=True to avoid recomputing num or den\n-        n, d = fraction(self, exact=True)\n-        if is_rational:\n-            if d is S.One:\n-                return True\n-        if d.is_even:\n-            if d.is_prime:  # literal or symbolic 2\n-                return n.is_even\n-            if n.is_odd:\n-                return False  # true even if d = 0\n-        if n == d:\n-            return fuzzy_and([not bool(self.atoms(Float)),\n-            fuzzy_not(d.is_zero)])\n+        numerators = []\n+        denominators = []\n+        for a in self.args:\n+            if a.is_integer:\n+                numerators.append(a)\n+            elif a.is_Rational:\n+                n, d = a.as_numer_denom()\n+                numerators.append(n)\n+                denominators.append(d)\n+            elif a.is_Pow:\n+                b, e = a.as_base_exp()\n+                if not b.is_integer or not e.is_integer: return\n+                if e.is_negative:\n+                    denominators.append(b)\n+                else:\n+                    # for integer b and positive integer e: a = b**e would be integer\n+                    assert not e.is_positive\n+                    # for self being rational and e equal to zero: a = b**e would be 1\n+                    assert not e.is_zero\n+                    return # sign of e unknown -> self.is_integer cannot be decided\n+            else:\n+                return\n+\n+        if not denominators:\n+            return True\n+\n+        odd = lambda ints: all(i.is_odd for i in ints)\n+        even = lambda ints: any(i.is_even for i in ints)\n+\n+        if odd(numerators) and even(denominators):\n+            return False\n+        elif even(numerators) and denominators == [2]:\n+            return True\n \n     def _eval_is_polar(self):\n         has_polar = any(arg.is_polar for arg in self.args)\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-20442",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:42:33.587599",
+      "kepler": {
+        "success": true,
+        "duration_s": 482.8,
+        "cost_usd": 0.03483773039999999,
+        "tools": 37,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "search_code": 5,
+          "read_file": 2,
+          "shell": 26,
+          "edit_file": 2,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 612152,
+          "output_tokens": 42701,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 20,
+      "model_patch": "diff --git a/sympy/physics/units/util.py b/sympy/physics/units/util.py\nindex b03ed4cd88..b5777f4dfa 100644\n--- a/sympy/physics/units/util.py\n+++ b/sympy/physics/units/util.py\n@@ -31,6 +31,14 @@ def _get_conversion_matrix_for_expr(expr, target_units, unit_system):\n     exprmat = Matrix([dim_dependencies.get(k, 0) for k in canon_dim_units])\n \n     res_exponents = camat.solve_least_squares(exprmat, method=None)\n+\n+    # The system may have no solution at all (e.g. converting ``joule*second``\n+    # to ``joule``); in that case ``solve_least_squares`` still returns a\n+    # \"best fit\" which is meaningless here, so check that the solution is\n+    # actually exact and give up otherwise.\n+    if any(i != 0 for i in (camat * res_exponents - exprmat)):\n+        return None\n+\n     return res_exponents\n \n \n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-20590",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:50:49.157162",
+      "kepler": {
+        "success": true,
+        "duration_s": 140.8,
+        "cost_usd": 0.0023776662,
+        "tools": 14,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "shell": 10,
+          "search_code": 1,
+          "read_file": 1,
+          "edit_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 83667,
+          "output_tokens": 2745,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 18,
+      "model_patch": "diff --git a/sympy/core/_print_helpers.py b/sympy/core/_print_helpers.py\nindex 96d7e72676..5ebdf039ef 100644\n--- a/sympy/core/_print_helpers.py\n+++ b/sympy/core/_print_helpers.py\n@@ -17,6 +17,12 @@ class Printable:\n     This also adds support for LaTeX printing in jupyter notebooks.\n     \"\"\"\n \n+    # Note: This is used by str/repr/latex methods. It should not be used to\n+    # store state on instances. Defining __slots__ here ensures that classes\n+    # inheriting from Printable (like Basic) do not get a __dict__ unless they\n+    # explicitly ask for one.\n+    __slots__ = ()\n+\n     # Note, we always use the default ordering (lex) in __str__ and __repr__,\n     # regardless of the global setting. See issue 5487.\n     def __str__(self):\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-20639",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:53:25.939912",
+      "kepler": {
+        "success": true,
+        "duration_s": 205.4,
+        "cost_usd": 0.011418435,
+        "tools": 27,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "shell": 19,
+          "search_code": 1,
+          "read_file": 3,
+          "edit_file": 2,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 329923,
+          "output_tokens": 20754,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 23,
+      "model_patch": "diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py\nindex df7452ee87..012020785e 100644\n--- a/sympy/printing/pretty/pretty.py\n+++ b/sympy/printing/pretty/pretty.py\n@@ -1921,7 +1921,7 @@ def _print_nth_root(self, base, expt):\n             if exp == '2':\n                 exp = ''\n         else:\n-            exp = str(expt.args[0])\n+            exp = str(self._print(expt.args[0]))\n         exp = exp.ljust(2)\n         if len(exp) > 2:\n             rootsign = ' '*(len(exp) - 2) + rootsign\n@@ -1954,7 +1954,7 @@ def _print_Pow(self, power):\n             if e is S.NegativeOne:\n                 return prettyForm(\"1\")/self._print(b)\n             n, d = fraction(e)\n-            if n is S.One and d.is_Atom and not e.is_Integer and self._settings['root_notation']:\n+            if n is S.One and (d.is_Integer or d.is_Symbol) and not e.is_Integer and self._settings['root_notation']:\n                 return self._print_nth_root(b, e)\n             if e.is_Rational and e < 0:\n                 return prettyForm(\"1\")/self._print(Pow(b, -e, evaluate=False))\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-21055",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:57:07.694382",
+      "kepler": {
+        "success": true,
+        "duration_s": 147.9,
+        "cost_usd": 0.0038125247999999997,
+        "tools": 18,
+        "tool_breakdown": {
+          "search_code": 2,
+          "read_file": 1,
+          "shell": 11,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 226200,
+          "output_tokens": 4146,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 57,
+      "model_patch": "diff --git a/sympy/assumptions/refine.py b/sympy/assumptions/refine.py\nindex e1f97190c0..2dedf486ef 100644\n--- a/sympy/assumptions/refine.py\n+++ b/sympy/assumptions/refine.py\n@@ -350,6 +350,28 @@ def refine_sign(expr, assumptions):\n     return expr\n \n \n+def refine_arg(expr, assumptions):\n+    \"\"\"\n+    Handler for the argument function.\n+\n+    Examples\n+    ========\n+\n+    >>> from sympy import Q, arg, refine\n+    >>> from sympy.abc import x\n+    >>> refine(arg(x), Q.positive(x))\n+    0\n+    >>> refine(arg(x), Q.negative(x))\n+    pi\n+    \"\"\"\n+    arg = expr.args[0]\n+    if ask(Q.positive(arg), assumptions):\n+        return S.Zero\n+    if ask(Q.negative(arg), assumptions):\n+        return S.Pi\n+    return expr\n+\n+\n def refine_matrixelement(expr, assumptions):\n     \"\"\"\n     Handler for symmetric part.\n@@ -380,5 +402,6 @@ def refine_matrixelement(expr, assumptions):\n     're': refine_re,\n     'im': refine_im,\n     'sign': refine_sign,\n+    'arg': refine_arg,\n     'MatrixElement': refine_matrixelement\n }  # type: Dict[str, Callable[[Expr, Boolean], Expr]]\ndiff --git a/sympy/assumptions/tests/test_refine.py b/sympy/assumptions/tests/test_refine.py\nindex b264575bc8..0d4c76662e 100644\n--- a/sympy/assumptions/tests/test_refine.py\n+++ b/sympy/assumptions/tests/test_refine.py\n@@ -165,6 +165,11 @@ def test_arg():\n     assert refine(arg(x), Q.positive(x)) == 0\n     assert refine(arg(x), Q.negative(x)) == pi\n \n+    x = Symbol('x')\n+    assert refine(arg(x), Q.positive(x)) == 0\n+    assert refine(arg(x), Q.negative(x)) == pi\n+    assert refine(arg(x), Q.real(x)) == arg(x)\n+\n def test_func_args():\n     class MyClass(Expr):\n         # A class with nontrivial .func\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-21171",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T16:59:48.206963",
+      "kepler": {
+        "success": true,
+        "duration_s": 71.2,
+        "cost_usd": 0.0025516049999999998,
+        "tools": 10,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 7,
+          "read_file": 1,
+          "edit_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 76825,
+          "output_tokens": 2549,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 22,
+      "model_patch": "diff --git a/sympy/printing/latex.py b/sympy/printing/latex.py\nindex 43f9e6ad8d..c89d7ff0a8 100644\n--- a/sympy/printing/latex.py\n+++ b/sympy/printing/latex.py\n@@ -1968,10 +1968,14 @@ def _print_DiracDelta(self, expr, exp=None):\n             tex = r\"\\left(%s\\right)^{%s}\" % (tex, exp)\n         return tex\n \n-    def _print_SingularityFunction(self, expr):\n+    def _print_SingularityFunction(self, expr, exp=None):\n         shift = self._print(expr.args[0] - expr.args[1])\n         power = self._print(expr.args[2])\n-        tex = r\"{\\left\\langle %s \\right\\rangle}^{%s}\" % (shift, power)\n+        if exp is None:\n+            tex = r\"{\\left\\langle %s \\right\\rangle}^{%s}\" % (shift, power)\n+        else:\n+            tex = r\"{\\left({\\langle %s \\rangle}^{%s}\\right)}^{%s}\" % (\n+                shift, power, exp)\n         return tex\n \n     def _print_Heaviside(self, expr, exp=None):\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-21379",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:01:12.254139",
+      "kepler": {
+        "success": true,
+        "duration_s": 153.8,
+        "cost_usd": 0,
+        "tools": 25,
+        "tool_breakdown": {
+          "shell": 18,
+          "read_file": 7
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {}
+      },
+      "patch_lines": 0,
+      "model_patch": "",
+      "status": "no_changes",
+      "error": "Kepler made no file changes"
+    },
+    {
+      "instance_id": "sympy__sympy-21612",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:03:59.271121",
+      "kepler": {
+        "success": true,
+        "duration_s": 189.9,
+        "cost_usd": 0.0170032632,
+        "tools": 42,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "shell": 34,
+          "list_files": 1,
+          "read_file": 4,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1061196,
+          "output_tokens": 21800,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 14,
+      "model_patch": "diff --git a/sympy/printing/str.py b/sympy/printing/str.py\nindex c3fdcdd435..3e4b7d1b19 100644\n--- a/sympy/printing/str.py\n+++ b/sympy/printing/str.py\n@@ -333,7 +333,7 @@ def apow(i):\n                     b.append(apow(item))\n                 else:\n                     if (len(item.args[0].args) != 1 and\n-                            isinstance(item.base, Mul)):\n+                            isinstance(item.base, (Mul, Pow))):\n                         # To avoid situations like #14160\n                         pow_paren.append(item)\n                     b.append(item.base)\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-21614",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:07:21.378584",
+      "kepler": {
+        "success": true,
+        "duration_s": 112.0,
+        "cost_usd": 0.0029256318000000004,
+        "tools": 20,
+        "tool_breakdown": {
+          "search_code": 2,
+          "shell": 15,
+          "read_file": 2,
+          "edit_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 205271,
+          "output_tokens": 3033,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 16,
+      "model_patch": "diff --git a/sympy/core/function.py b/sympy/core/function.py\nindex 69df976b8b..6b47d9adc3 100644\n--- a/sympy/core/function.py\n+++ b/sympy/core/function.py\n@@ -1231,6 +1231,10 @@ class Derivative(Expr):\n \n     is_Derivative = True\n \n+    @property\n+    def kind(self):\n+        return self.expr.kind\n+\n     @property\n     def _diff_wrt(self):\n         \"\"\"An expression may be differentiated wrt a Derivative if\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-21627",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:09:26.057755",
+      "kepler": {
+        "success": true,
+        "duration_s": 592.5,
+        "cost_usd": 0.023025008999999992,
+        "tools": 56,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "search_code": 2,
+          "shell": 50,
+          "read_file": 1,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1261393,
+          "output_tokens": 38334,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 14,
+      "model_patch": "diff --git a/sympy/functions/elementary/complexes.py b/sympy/functions/elementary/complexes.py\nindex 66a96335eb..c6871b79dd 100644\n--- a/sympy/functions/elementary/complexes.py\n+++ b/sympy/functions/elementary/complexes.py\n@@ -607,6 +607,8 @@ def eval(cls, arg):\n             arg2 = -S.ImaginaryUnit * arg\n             if arg2.is_extended_nonnegative:\n                 return arg2\n+        if arg.is_extended_real:\n+            return\n         # reject result if all new conjugates are just wrappers around\n         # an expression that was already in the arg\n         conj = signsimp(arg.conjugate(), evaluate=False)\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-21847",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:19:30.187757",
+      "kepler": {
+        "success": true,
+        "duration_s": 130.9,
+        "cost_usd": 0.0037651362,
+        "tools": 15,
+        "tool_breakdown": {
+          "search_code": 2,
+          "get_project_overview": 1,
+          "read_file": 2,
+          "edit_file": 2,
+          "shell": 7,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 138345,
+          "output_tokens": 4139,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 23,
+      "model_patch": "diff --git a/sympy/polys/monomials.py b/sympy/polys/monomials.py\nindex 0e84403307..d2cd3451e5 100644\n--- a/sympy/polys/monomials.py\n+++ b/sympy/polys/monomials.py\n@@ -127,7 +127,7 @@ def itermonomials(variables, max_degrees, min_degrees=None):\n                 for variable in item:\n                     if variable != 1:\n                         powers[variable] += 1\n-                if max(powers.values()) >= min_degree:\n+                if sum(powers.values()) >= min_degree:\n                     monomials_list_comm.append(Mul(*item))\n             yield from set(monomials_list_comm)\n         else:\n@@ -139,7 +139,7 @@ def itermonomials(variables, max_degrees, min_degrees=None):\n                 for variable in item:\n                     if variable != 1:\n                         powers[variable] += 1\n-                if max(powers.values()) >= min_degree:\n+                if sum(powers.values()) >= min_degree:\n                     monomials_list_non_comm.append(Mul(*item))\n             yield from set(monomials_list_non_comm)\n     else:\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-22005",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:21:53.085907",
+      "kepler": {
+        "success": true,
+        "duration_s": 500.1,
+        "cost_usd": 0.027801123,
+        "tools": 32,
+        "tool_breakdown": {
+          "read_file": 3,
+          "edit_file": 4,
+          "shell": 24,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 409911,
+          "output_tokens": 58893,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 18,
+      "model_patch": "diff --git a/sympy/solvers/polysys.py b/sympy/solvers/polysys.py\nindex b9809fd4e9..ad95ef5934 100644\n--- a/sympy/solvers/polysys.py\n+++ b/sympy/solvers/polysys.py\n@@ -238,6 +238,12 @@ def _solve_reduced_system(system, gens, entry=False):\n             else:\n                 return None\n \n+        if len(basis) < len(gens):\n+            raise NotImplementedError(filldedent('''\n+                only zero-dimensional systems supported\n+                (finite number of solutions)\n+                '''))\n+\n         univariate = list(filter(_is_univariate, basis))\n \n         if len(univariate) == 1:\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-22714",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:30:25.217454",
+      "kepler": {
+        "success": true,
+        "duration_s": 216.9,
+        "cost_usd": 0.048174290999999994,
+        "tools": 25,
+        "tool_breakdown": {
+          "read_file": 2,
+          "shell": 22,
+          "edit_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 2341515,
+          "output_tokens": 10227,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 14,
+      "model_patch": "diff --git a/sympy/geometry/point.py b/sympy/geometry/point.py\nindex 73c20334d0..11bad7ff9c 100644\n--- a/sympy/geometry/point.py\n+++ b/sympy/geometry/point.py\n@@ -152,7 +152,7 @@ def __new__(cls, *args, **kwargs):\n                         'warn' or 'ignore'.'''))\n         if any(coords[dim:]):\n             raise ValueError('Nonzero coordinates cannot be removed.')\n-        if any(a.is_number and im(a) for a in coords):\n+        if any(a.is_number and im(a).is_zero is False for a in coords):\n             raise ValueError('Imaginary coordinates are not permitted.')\n         if not all(isinstance(a, Expr) for a in coords):\n             raise TypeError('Coordinates must be valid SymPy expressions.')\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-22840",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:34:15.091274",
+      "kepler": {
+        "success": true,
+        "duration_s": 639.5,
+        "cost_usd": 0.060947019,
+        "tools": 63,
+        "tool_breakdown": {
+          "shell": 54,
+          "search_code": 1,
+          "read_file": 4,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 2201251,
+          "output_tokens": 120236,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 23,
+      "model_patch": "diff --git a/sympy/simplify/cse_main.py b/sympy/simplify/cse_main.py\nindex d649dd02a9..9f8c486975 100644\n--- a/sympy/simplify/cse_main.py\n+++ b/sympy/simplify/cse_main.py\n@@ -567,6 +567,7 @@ def tree_cse(exprs, symbols, opt_subs=None, order='canonical', ignore=()):\n         Substitutions containing any Symbol from ``ignore`` will be ignored.\n     \"\"\"\n     from sympy.matrices.expressions import MatrixExpr, MatrixSymbol, MatMul, MatAdd\n+    from sympy.matrices.expressions.matexpr import MatrixElement\n     from sympy.polys.rootoftools import RootOf\n \n     if opt_subs is None:\n@@ -586,7 +587,8 @@ def _find_repeated(expr):\n         if isinstance(expr, RootOf):\n             return\n \n-        if isinstance(expr, Basic) and (expr.is_Atom or expr.is_Order):\n+        if isinstance(expr, Basic) and (expr.is_Atom or expr.is_Order or\n+                isinstance(expr, MatrixElement)):\n             if expr.is_Symbol:\n                 excluded_symbols.add(expr)\n             return\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-23117",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:45:08.206492",
+      "kepler": {
+        "success": true,
+        "duration_s": 60.6,
+        "cost_usd": 0.005389792799999999,
+        "tools": 15,
+        "tool_breakdown": {
+          "shell": 12,
+          "edit_file": 3
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 189876,
+          "output_tokens": 6320,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 42,
+      "model_patch": "diff --git a/sympy/tensor/array/dense_ndim_array.py b/sympy/tensor/array/dense_ndim_array.py\nindex 6019daf787..5ca23744dc 100644\n--- a/sympy/tensor/array/dense_ndim_array.py\n+++ b/sympy/tensor/array/dense_ndim_array.py\n@@ -196,6 +196,7 @@ def __setitem__(self, index, value):\n                 other_i = [ind - j for ind, j in zip(i, slice_offsets) if j is not None]\n                 self._array[self._parse_index(i)] = value[other_i]\n         else:\n+            index = self._check_index_for_getitem(index)\n             index = self._parse_index(index)\n             self._setter_iterable_check(value)\n             value = _sympify(value)\ndiff --git a/sympy/tensor/array/ndim_array.py b/sympy/tensor/array/ndim_array.py\nindex 6490a655a4..f571726927 100644\n--- a/sympy/tensor/array/ndim_array.py\n+++ b/sympy/tensor/array/ndim_array.py\n@@ -194,8 +194,11 @@ def f(pointer):\n             if not isinstance(pointer, Iterable):\n                 return [pointer], ()\n \n+            elems_shapes = [f(i) for i in pointer]\n+            if not elems_shapes:\n+                return [], (0,)\n+            elems, shapes = zip(*elems_shapes)\n             result = []\n-            elems, shapes = zip(*[f(i) for i in pointer])\n             if len(set(shapes)) != 1:\n                 raise ValueError(\"could not determine shape unambiguously\")\n             for i in elems:\ndiff --git a/sympy/tensor/array/sparse_ndim_array.py b/sympy/tensor/array/sparse_ndim_array.py\nindex f11aa95be8..effb91110c 100644\n--- a/sympy/tensor/array/sparse_ndim_array.py\n+++ b/sympy/tensor/array/sparse_ndim_array.py\n@@ -181,6 +181,7 @@ def __setitem__(self, index, value):\n                 elif complete_index in self._sparse_array:\n                     self._sparse_array.pop(complete_index)\n         else:\n+            index = self._check_index_for_getitem(index)\n             index = self._parse_index(index)\n             value = _sympify(value)\n             if value == 0 and index in self._sparse_array:\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-23191",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:46:21.449302",
+      "kepler": {
+        "success": true,
+        "duration_s": 416.5,
+        "cost_usd": 0.0349298712,
+        "tools": 52,
+        "tool_breakdown": {
+          "shell": 48,
+          "search_code": 1,
+          "read_file": 1,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1247400,
+          "output_tokens": 66853,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 51,
+      "model_patch": "diff --git a/sympy/printing/pretty/pretty.py b/sympy/printing/pretty/pretty.py\nindex 66461181d0..de0e03b72c 100644\n--- a/sympy/printing/pretty/pretty.py\n+++ b/sympy/printing/pretty/pretty.py\n@@ -1137,29 +1137,32 @@ def _print_BasisDependent(self, expr):\n         #Fixing the newlines\n         lengths = []\n         strs = ['']\n-        flag = []\n+        flag = [0] * len(o1)\n         for i, partstr in enumerate(o1):\n-            flag.append(0)\n             # XXX: What is this hack?\n             if '\\n' in partstr:\n                 tempstr = partstr\n                 tempstr = tempstr.replace(vectstrs[i], '')\n-                if '\\N{right parenthesis extension}' in tempstr:   # If scalar is a fraction\n+                if '\\N{RIGHT PARENTHESIS EXTENSION}' in tempstr:   # If scalar is a fraction\n                     for paren in range(len(tempstr)):\n                         flag[i] = 1\n-                        if tempstr[paren] == '\\N{right parenthesis extension}':\n-                            tempstr = tempstr[:paren] + '\\N{right parenthesis extension}'\\\n+                        if (tempstr[paren] == '\\N{RIGHT PARENTHESIS EXTENSION}'\n+                                and tempstr[paren + 1] == '\\n'):\n+                            # We want to place the vector string after all the right\n+                            # parentheses, because otherwise, the vector will be in\n+                            # the middle of the string.\n+                            tempstr = tempstr[:paren] + '\\N{RIGHT PARENTHESIS EXTENSION}'\\\n                                          + ' '  + vectstrs[i] + tempstr[paren + 1:]\n                             break\n                 elif '\\N{RIGHT PARENTHESIS LOWER HOOK}' in tempstr:\n-                    flag[i] = 1\n-                    tempstr = tempstr.replace('\\N{RIGHT PARENTHESIS LOWER HOOK}',\n-                                        '\\N{RIGHT PARENTHESIS LOWER HOOK}'\n-                                        + ' ' + vectstrs[i])\n-                else:\n-                    tempstr = tempstr.replace('\\N{RIGHT PARENTHESIS UPPER HOOK}',\n-                                        '\\N{RIGHT PARENTHESIS UPPER HOOK}'\n-                                        + ' ' + vectstrs[i])\n+                    # We want to place the vector string after all the right parentheses,\n+                    # because otherwise, the vector will be in the middle of the string.\n+                    # For this reason, we insert the vector string at the rightmost index.\n+                    index = tempstr.rfind('\\N{RIGHT PARENTHESIS LOWER HOOK}')\n+                    if index != -1: # then this character was found in this string\n+                        flag[i] = 1\n+                        tempstr = tempstr[:index] + '\\N{RIGHT PARENTHESIS LOWER HOOK}'\\\n+                                     + ' '  + vectstrs[i] + tempstr[index + 1:]\n                 o1[i] = tempstr\n \n         o1 = [x.split('\\n') for x in o1]\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-23262",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:53:30.708469",
+      "kepler": {
+        "success": true,
+        "duration_s": 86.3,
+        "cost_usd": 0.006757480799999999,
+        "tools": 31,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 28,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 372476,
+          "output_tokens": 7360,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 19,
+      "model_patch": "diff --git a/sympy/utilities/lambdify.py b/sympy/utilities/lambdify.py\nindex da67263b19..a6dc8d02cf 100644\n--- a/sympy/utilities/lambdify.py\n+++ b/sympy/utilities/lambdify.py\n@@ -961,7 +961,12 @@ def _recursive_to_string(doprint, arg):\n             left, right = \"()\"\n         else:\n             raise NotImplementedError(\"unhandled type: %s, %s\" % (type(arg), arg))\n-        return left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\n+        s = left +', '.join(_recursive_to_string(doprint, e) for e in arg) + right\n+        if isinstance(arg, tuple) and len(arg) == 1:\n+            # Add the trailing comma to distinguish a 1-tuple from a\n+            # parenthesized expression.\n+            s = s[:-1] + ',)'\n+        return s\n     elif isinstance(arg, str):\n         return arg\n     else:\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-24066",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:55:09.939783",
+      "kepler": {
+        "success": true,
+        "duration_s": 70.0,
+        "cost_usd": 0.0019219620000000004,
+        "tools": 9,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 5,
+          "read_file": 1,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 58806,
+          "output_tokens": 2105,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 16,
+      "model_patch": "diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py\nindex 3daf84c108..66f130da68 100644\n--- a/sympy/physics/units/unitsystem.py\n+++ b/sympy/physics/units/unitsystem.py\n@@ -192,8 +192,8 @@ def _collect_factor_and_dimension(self, expr):\n         elif isinstance(expr, Function):\n             fds = [self._collect_factor_and_dimension(\n                 arg) for arg in expr.args]\n-            return (expr.func(*(f[0] for f in fds)),\n-                    *(d[1] for d in fds))\n+            dims = [Dimension(1) if self.get_dimension_system().is_dimensionless(d[1]) else d[1] for d in fds]\n+            return (expr.func(*(f[0] for f in fds)), *dims)\n         elif isinstance(expr, Dimension):\n             return S.One, expr\n         else:\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-24102",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T17:56:33.632078",
+      "kepler": {
+        "success": true,
+        "duration_s": 249.1,
+        "cost_usd": 0.024352603799999997,
+        "tools": 49,
+        "tool_breakdown": {
+          "search_code": 2,
+          "read_file": 2,
+          "shell": 42,
+          "edit_file": 1,
+          "write_file": 2
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 1501995,
+          "output_tokens": 37667,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 14,
+      "model_patch": "diff --git a/sympy/parsing/mathematica.py b/sympy/parsing/mathematica.py\nindex 7ea14ce33a..7bfd5e4bb4 100644\n--- a/sympy/parsing/mathematica.py\n+++ b/sympy/parsing/mathematica.py\n@@ -654,7 +654,7 @@ def _from_mathematica_to_tokens(self, code: str):\n             code_splits[i] = code_split\n \n         # Tokenize the input strings with a regular expression:\n-        token_lists = [tokenizer.findall(i) if isinstance(i, str) else [i] for i in code_splits]\n+        token_lists = [tokenizer.findall(i) if isinstance(i, str) and i.isascii() else [i] for i in code_splits]\n         tokens = [j for i in token_lists for j in i]\n \n         # Remove newlines at the beginning\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-24152",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T18:00:55.151394",
+      "kepler": {
+        "success": true,
+        "duration_s": 111.2,
+        "cost_usd": 0.0023102267999999997,
+        "tools": 12,
+        "tool_breakdown": {
+          "search_code": 1,
+          "shell": 8,
+          "read_file": 1,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 105226,
+          "output_tokens": 2275,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 19,
+      "model_patch": "diff --git a/sympy/physics/quantum/tensorproduct.py b/sympy/physics/quantum/tensorproduct.py\nindex 78accaf295..27b2df132e 100644\n--- a/sympy/physics/quantum/tensorproduct.py\n+++ b/sympy/physics/quantum/tensorproduct.py\n@@ -246,9 +246,10 @@ def _eval_expand_tensorproduct(self, **hints):\n             if isinstance(args[i], Add):\n                 for aa in args[i].args:\n                     tp = TensorProduct(*args[:i] + (aa,) + args[i + 1:])\n-                    if isinstance(tp, TensorProduct):\n-                        tp = tp._eval_expand_tensorproduct()\n-                    add_args.append(tp)\n+                    c_part, nc_part = tp.args_cnc()\n+                    if len(nc_part) == 1 and isinstance(nc_part[0], TensorProduct):\n+                        nc_part = (nc_part[0]._eval_expand_tensorproduct(), )\n+                    add_args.append(Mul(*c_part)*Mul(*nc_part))\n                 break\n \n         if add_args:\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-24213",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T18:02:59.189287",
+      "kepler": {
+        "success": true,
+        "duration_s": 42.2,
+        "cost_usd": 0.0032367132000000005,
+        "tools": 13,
+        "tool_breakdown": {
+          "shell": 7,
+          "read_file": 4,
+          "edit_file": 1,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 103610,
+          "output_tokens": 4195,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 14,
+      "model_patch": "diff --git a/sympy/physics/units/unitsystem.py b/sympy/physics/units/unitsystem.py\nindex a436880c4b..5705c821c2 100644\n--- a/sympy/physics/units/unitsystem.py\n+++ b/sympy/physics/units/unitsystem.py\n@@ -175,7 +175,7 @@ def _collect_factor_and_dimension(self, expr):\n             for addend in expr.args[1:]:\n                 addend_factor, addend_dim = \\\n                     self._collect_factor_and_dimension(addend)\n-                if dim != addend_dim:\n+                if not self.get_dimension_system().equivalent_dims(dim, addend_dim):\n                     raise ValueError(\n                         'Dimension of \"{}\" is {}, '\n                         'but it should be {}'.format(\n",
+      "status": "patched"
+    },
+    {
+      "instance_id": "sympy__sympy-24909",
+      "repo": "sympy/sympy",
+      "model": "deepseek/deepseek-v4.1-flash-1214",
+      "timestamp": "2027-01-02T18:03:54.475810",
+      "kepler": {
+        "success": true,
+        "duration_s": 296.0,
+        "cost_usd": 0.014301210000000005,
+        "tools": 40,
+        "tool_breakdown": {
+          "get_project_overview": 1,
+          "search_code": 6,
+          "read_file": 4,
+          "shell": 25,
+          "edit_file": 3,
+          "write_file": 1
+        },
+        "sub_agents": [],
+        "stagnation_triggers": 0,
+        "usage": {
+          "input_tokens": 631150,
+          "output_tokens": 23655,
+          "cache_read": 0,
+          "cache_write": 0
+        }
+      },
+      "patch_lines": 51,
+      "model_patch": "diff --git a/sympy/physics/units/prefixes.py b/sympy/physics/units/prefixes.py\nindex ca6a642156..312ce6d63f 100644\n--- a/sympy/physics/units/prefixes.py\n+++ b/sympy/physics/units/prefixes.py\n@@ -5,6 +5,7 @@\n BIN_PREFIXES.\n \"\"\"\n from sympy.core.expr import Expr\n+from sympy.core.singleton import S\n from sympy.core.sympify import sympify\n \n \n@@ -83,11 +84,10 @@ def __mul__(self, other):\n         if not isinstance(other, (Quantity, Prefix)):\n             return super().__mul__(other)\n \n-        fact = self.scale_factor * other.scale_factor\n-\n-        if fact == 1:\n-            return 1\n-        elif isinstance(other, Prefix):\n+        if isinstance(other, Prefix):\n+            fact = self.scale_factor * other.scale_factor\n+            if fact == 1:\n+                return S.One\n             # simplify prefix\n             for p in PREFIXES:\n                 if PREFIXES[p].scale_factor == fact:\n@@ -96,15 +96,16 @@ def __mul__(self, other):\n \n         return self.scale_factor * other\n \n+    __rmul__ = __mul__\n+\n     def __truediv__(self, other):\n         if not hasattr(other, \"scale_factor\"):\n             return super().__truediv__(other)\n \n-        fact = self.scale_factor / other.scale_factor\n-\n-        if fact == 1:\n-            return 1\n-        elif isinstance(other, Prefix):\n+        if isinstance(other, Prefix):\n+            fact = self.scale_factor / other.scale_factor\n+            if fact == 1:\n+                return S.One\n             for p in PREFIXES:\n                 if PREFIXES[p].scale_factor == fact:\n                     return PREFIXES[p]\n",
       "status": "patched"
     }
   ]
